@@ -1,0 +1,117 @@
+.contact {
+  overflow: hidden;
+  isolation: isolate;
+  padding-bottom: clamp(4rem, 8vw, 8rem);
+}
+
+.contact__ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(50% 60% at 85% 100%, rgb(182 232 120 / 0.12), transparent 70%),
+    radial-gradient(40% 50% at 0% 0%, rgb(143 163 179 / 0.06), transparent 70%);
+  pointer-events: none;
+}
+
+.contact__title {
+  margin-top: var(--space-6);
+  font-size: var(--text-hero);
+  max-width: 16ch;
+}
+
+.contact__grid {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: clamp(3rem, 7vw, 6rem);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.contact__actions {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.contact__email {
+  display: grid;
+  gap: var(--space-3);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.contact__email-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-strong);
+  transition: border-color var(--dur-ui) var(--ease-standard);
+}
+
+.contact__email:hover .contact__email-row,
+.contact__email:focus-visible .contact__email-row {
+  border-color: var(--color-accent);
+}
+
+.contact__email-address {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.contact__email-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(48px, 5vw, 64px);
+  height: clamp(48px, 5vw, 64px);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.contact__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.contact__status {
+  color: var(--color-accent-text);
+  min-height: 1.5em;
+}
+
+.contact__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+}
+
+.contact__socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.contact__socials a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: 5fr 1fr 6fr;
+  }
+  .contact__actions {
+    grid-column: 3;
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<!--
+  Source for public/og-image.png (1200×630).
+  Edit the name below, run `npm run dev`, open /scripts/og-image.html at a
+  1200×630 viewport and save a screenshot over public/og-image.png.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OG image</title>
+    <style>
+      @font-face {
+        font-family: 'Space Grotesk Variable';
+        src: url('/node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2');
+        font-weight: 300 700;
+      }
+      @font-face {
+        font-family: 'JetBrains Mono Variable';
+        src: url('/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 800;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background:
+          radial-gradient(45% 60% at 88% 10%, rgb(182 232 120 / 0.18), transparent 70%),
+          #151719;
+        color: #f4f0e8;
+        font-family: 'Space Grotesk Variable', sans-serif;
+      }
+      p {
+        margin: 0;
+      }
+      .label {
+        position: absolute;
+        top: 72px;
+        left: 80px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: 'JetBrains Mono Variable', monospace;
+        font-size: 20px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #b9bdb8;
+      }
+      .label::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #b6e878;
+      }
+      h1 {
+        position: absolute;
+        left: 80px;
+        bottom: 172px;
+        margin: 0;
+        font-size: 92px;
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        line-height: 0.98;
+      }
+      .name {
+        position: absolute;
+        left: 80px;
+        bottom: 64px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 28px;
+        font-weight: 500;
+      }
+      .mono {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #b6e878;
+        color: #151719;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .rule {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 132px;
+        height: 1px;
+        background: rgb(244 240 232 / 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="label">Product Designer</p>
+    <h1>Designing digital<br />experiences that<br />feel effortless.</h1>
+    <div class="rule"></div>
+    <!-- PLACEHOLDER: name and monogram -->
+    <p class="name"><span class="mono">YN</span>Your Name</p>
+  </body>
+</html>

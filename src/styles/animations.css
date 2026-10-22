@@ -1,0 +1,74 @@
+/*
+ * CSS-side motion helpers. Scroll-linked motion lives in GSAP
+ * (src/components/motion); these cover hover and ambient details only.
+ */
+
+/* Text lines revealed by <LineReveal>: each line is masked by its wrapper. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders so the mask does not clip glyphs */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line-mask > .line-inner {
+  display: block;
+}
+
+/* Phones: authored line breaks would create orphans, so let the text flow. */
+@media (max-width: 599px) {
+  .line-mask,
+  .line-mask > .line-inner {
+    display: inline;
+  }
+  .line-mask {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+/* Gentle scroll cue */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Arrow nudge used by links and CTAs */
+.arrow-nudge {
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+a:hover .arrow-nudge,
+a:focus-visible .arrow-nudge,
+button:hover .arrow-nudge,
+button:focus-visible .arrow-nudge {
+  transform: translate(3px, -3px);
+}
+
+.arrow-nudge--right {
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+a:hover .arrow-nudge--right,
+a:focus-visible .arrow-nudge--right,
+button:hover .arrow-nudge--right,
+button:focus-visible .arrow-nudge--right {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
