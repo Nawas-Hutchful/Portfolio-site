@@ -1,0 +1,90 @@
+/* Placeholder artwork palettes. Tones are fixed per project, independent of section theme. */
+.art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.art--lime {
+  --a-bg: #1d2220;
+  --a-device: #2a302d;
+  --a-screen: #f4f0e8;
+  --a-card: #e9e4d9;
+  --a-ink: #242723;
+  --a-muted: #a7aaa2;
+  --a-track: #d3cec2;
+  --a-accent: var(--art-lime);
+  --a-on-accent: #242723;
+  --a-glow: rgb(182 232 120 / 0.22);
+  --a-grid: rgb(244 240 232 / 0.05);
+}
+
+.art--sand {
+  --a-bg: #e7dcc8;
+  --a-device: #242723;
+  --a-screen: #f8f5ee;
+  --a-card: #efe8db;
+  --a-ink: #242723;
+  --a-muted: #b4ab9b;
+  --a-track: #ddd3c2;
+  --a-accent: #242723;
+  --a-on-accent: #f4f0e8;
+  --a-glow: rgb(255 255 255 / 0.45);
+  --a-grid: rgb(36 39 35 / 0.06);
+}
+
+.art--slate {
+  --a-bg: #252d33;
+  --a-device: #343e46;
+  --a-screen: #eef0ee;
+  --a-card: #dfe4e6;
+  --a-ink: #1f262b;
+  --a-muted: #9aa6ae;
+  --a-track: #c5ced3;
+  --a-accent: var(--art-slate);
+  --a-on-accent: #11161a;
+  --a-glow: rgb(143 163 179 / 0.25);
+  --a-grid: rgb(238 240 238 / 0.05);
+}
+
+.art--clay {
+  --a-bg: #ecdfd3;
+  --a-device: #2d2724;
+  --a-screen: #fbf7f2;
+  --a-card: #f5ebe1;
+  --a-ink: #2d2724;
+  --a-muted: #bba596;
+  --a-track: #e2d0c1;
+  --a-accent: var(--art-clay);
+  --a-on-accent: #2d2724;
+  --a-glow: rgb(255 255 255 / 0.5);
+  --a-grid: rgb(45 39 36 / 0.06);
+}
+
+.art__bg { fill: var(--a-bg); }
+.art__glow-stop { stop-color: var(--a-glow); }
+.art__grid line { stroke: var(--a-grid); stroke-width: 2; }
+.art__device { fill: var(--a-device); }
+.art__screen { fill: var(--a-screen); }
+.art__card { fill: var(--a-card); }
+.art__ink { fill: var(--a-ink); }
+.art__muted { fill: var(--a-muted); }
+.art__track { fill: var(--a-track); }
+.art__accent { fill: var(--a-accent); }
+.art__on-accent { fill: var(--a-on-accent); }
+.art__outline { stroke: var(--a-muted); stroke-width: 3; }
+.art__dash { stroke-dasharray: 12 10; }
+.art__hair { stroke: var(--a-muted); stroke-width: 2; }
+.art__line { stroke: var(--a-ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Lines drawn over the dark background should read against it */
+.art--lime .art__line,
+.art--slate .art__line { stroke: var(--a-accent); }
+
+.art__type {
+  font-family: var(--font-display);
+  font-size: 220px;
+  font-weight: 500;
+  letter-spacing: -8px;
+  fill: var(--a-ink);
+}

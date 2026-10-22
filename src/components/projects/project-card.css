@@ -1,0 +1,155 @@
+.project-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+}
+
+.project-card__frame {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  border-radius: var(--radius-md);
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 420ms var(--ease-out);
+}
+
+.project-card__mask {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.project-card__zoom {
+  transition: transform 700ms var(--ease-out);
+}
+
+.project-card__badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity var(--dur-hover) var(--ease-standard),
+    transform var(--dur-ui) var(--ease-out);
+  pointer-events: none;
+}
+
+.project-card:hover .project-card__zoom,
+.project-card:focus-within .project-card__zoom {
+  transform: scale(1.04);
+}
+
+.project-card:hover .project-card__badge,
+.project-card:focus-within .project-card__badge {
+  opacity: 1;
+  transform: none;
+}
+
+.project-card__body {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 46rem;
+}
+
+.project-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+
+.project-card__num {
+  color: var(--color-accent-text);
+}
+
+.project-card__title {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.project-card--full .project-card__title {
+  font-size: var(--text-h2);
+}
+
+.project-card__link {
+  text-decoration: none;
+}
+
+.project-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-md);
+}
+
+.project-card__link:focus-visible {
+  outline: none;
+}
+
+.project-card__link:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 8px;
+}
+
+.project-card__summary {
+  color: var(--color-text-muted);
+  max-width: 52ch;
+}
+
+.project-card__outcome strong {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.project-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* Full-width cards place text beside the meta on large screens */
+@media (min-width: 1024px) {
+  .project-card--full .project-card__body {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-12);
+    max-width: none;
+    align-items: start;
+  }
+  .project-card--full .project-card__meta,
+  .project-card--full .project-card__title {
+    grid-column: 1;
+  }
+  .project-card--full .project-card__summary,
+  .project-card--full .project-card__outcome,
+  .project-card--full .project-card__cta {
+    grid-column: 2;
+  }
+  .project-card--full .project-card__summary {
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
+
+/* Touch devices: no hover, so the call-to-action badge is always visible */
+@media (hover: none) {
+  .project-card__badge {
+    opacity: 1;
+    transform: none;
+    width: 44px;
+    height: 44px;
+  }
+}

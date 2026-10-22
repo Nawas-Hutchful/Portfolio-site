@@ -1,0 +1,86 @@
+.work__header {
+  display: grid;
+  gap: var(--space-8);
+  align-items: end;
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.work__title {
+  margin-top: var(--space-6);
+  font-size: var(--text-display);
+}
+
+.work__aside {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 28rem;
+}
+
+.work__filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  justify-self: start;
+}
+
+.work__filter {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.work__filter:hover {
+  color: var(--color-text);
+}
+
+.work__filter[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 500;
+}
+
+.work__list {
+  display: grid;
+  gap: clamp(4rem, 8vw, 8rem) var(--gutter);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .work__list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .work__item--full {
+    grid-column: 1 / -1;
+  }
+  .work__item--large.work__item--left { grid-column: 1 / span 7; }
+  .work__item--small.work__item--right { grid-column: 9 / span 4; margin-top: clamp(6rem, 14vw, 14rem); }
+  .work__item--small.work__item--left { grid-column: 1 / span 5; margin-top: clamp(6rem, 14vw, 14rem); }
+  .work__item--large.work__item--right { grid-column: 7 / span 6; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet: a simpler, even two-column rhythm */
+  .work__item--large.work__item--left,
+  .work__item--small.work__item--left { grid-column: 1 / span 6; margin-top: 0; }
+  .work__item--small.work__item--right,
+  .work__item--large.work__item--right { grid-column: 7 / span 6; margin-top: 4rem; }
+}
+
+@media (min-width: 1024px) {
+  .work__header {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .work__aside {
+    justify-self: end;
+  }
+}
