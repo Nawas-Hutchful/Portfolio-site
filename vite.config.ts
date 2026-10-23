@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), seo(env.VITE_SITE_URL)],
     build: {
+      // three.js (the hero rings) is a ~540 kB lazy chunk loaded after first paint.
+      chunkSizeWarningLimit: 600,
       rolldownOptions: {
         output: {
           // Long-lived vendor chunks cache across content updates.

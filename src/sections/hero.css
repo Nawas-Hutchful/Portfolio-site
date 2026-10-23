@@ -10,14 +10,15 @@
   isolation: isolate;
 }
 
+/* Layers, back to front: ambient → 3D ring → scrim → copy */
 .hero__ambient {
   position: absolute;
   inset: -10% -10% 0;
-  z-index: -1;
+  z-index: -3;
   background:
-    radial-gradient(42% 46% at 82% 18%, rgb(182 232 120 / 0.14), transparent 70%),
-    radial-gradient(38% 40% at 8% 92%, rgb(226 201 160 / 0.07), transparent 70%),
-    linear-gradient(180deg, var(--ink-900) 0%, #121416 100%);
+    radial-gradient(40% 50% at 72% 48%, rgb(226 201 160 / 0.08), transparent 70%),
+    radial-gradient(38% 40% at 8% 92%, rgb(182 232 120 / 0.05), transparent 70%),
+    linear-gradient(180deg, var(--ink-900) 0%, #111315 100%);
   pointer-events: none;
 }
 
@@ -32,47 +33,54 @@
   background: linear-gradient(90deg, transparent, var(--color-border), transparent);
 }
 
-.hero__grid {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  align-items: end;
+/* The ring canvas fills the hero; the scene centres the rings in it. */
+.hero__ring {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  /* dimmed so the rings stay atmospheric and never compete with the copy */
+  opacity: 0.7;
 }
 
+/* Dark overlay between the rings and the copy: an even wash over the whole
+   hero, deepened behind the text block where the highlights would cross it. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 50% 50%, rgb(21 23 25 / 0.6), transparent 80%),
+    rgb(21 23 25 / 0.4);
+}
+
+/* Centred composition over the rings, as in the reference */
 .hero__copy {
   display: grid;
+  justify-items: center;
   gap: var(--space-6);
+  text-align: center;
 }
 
 .hero__title {
   font-size: var(--text-hero);
-  max-width: 14ch;
   text-wrap: balance;
+  /* lifts the headline where it crosses the ring's highlights */
+  text-shadow: 0 2px 28px rgb(17 19 21 / 0.6);
 }
 
 .hero__intro {
   max-width: 34rem;
+  color: var(--color-text);
+  text-shadow: 0 1px 16px rgb(17 19 21 / 0.8);
 }
 
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
   margin-top: var(--space-2);
-}
-
-.hero__visual {
-  width: 100%;
-  max-width: 560px;
-  justify-self: end;
-}
-
-.hero__visual-inner {
-  transform-origin: 50% 0%;
-}
-
-.hero-art {
-  width: 100%;
-  height: auto;
 }
 
 .hero__cue {
@@ -110,42 +118,15 @@
   }
 }
 
-@media (min-width: 1024px) {
-  /* Headline spans the full width; intro + CTAs sit beside the composition. */
-  .hero__grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-areas:
-      'label label'
-      'title title'
-      'intro visual'
-      'ctas visual';
-    row-gap: var(--space-6);
-  }
-
-  .hero__copy {
-    display: contents;
-  }
-
-  .hero__label { grid-area: label; }
-  .hero__title { grid-area: title; max-width: none; }
-  .hero__intro { grid-area: intro; align-self: end; margin-top: var(--space-8); }
-  .hero__ctas { grid-area: ctas; align-self: start; }
-  .hero__visual {
-    grid-area: visual;
-    /* keep the whole scene inside one viewport on shorter laptop screens */
-    max-width: min(520px, 58vh);
-  }
-}
-
-@media (max-width: 1023px) {
-  .hero__visual {
-    max-width: 520px;
-    justify-self: center;
-  }
-}
-
 @media (max-width: 480px) {
   .hero__ctas .btn {
     flex: 1 1 auto;
+  }
+}
+
+/* Phones: the rings sit behind more of the text, so soften them */
+@media (max-width: 767px) {
+  .hero__ring {
+    opacity: 0.5;
   }
 }

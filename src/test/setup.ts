@@ -31,4 +31,6 @@ class NoopObserver {
 window.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver
 window.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver
 window.scrollTo = () => {}
+// No WebGL in jsdom: the hero ring takes its CSS fallback path.
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
 Element.prototype.scrollIntoView ??= () => {}
