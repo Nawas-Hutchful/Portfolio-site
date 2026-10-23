@@ -1,0 +1,45 @@
+.hero-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-ring__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-standard);
+}
+
+.hero-ring.is-ready .hero-ring__canvas {
+  opacity: 1;
+}
+
+/* No-WebGL fallback: two thin metallic ellipses drawn with CSS. */
+.hero-ring__fallback {
+  position: absolute;
+  inset: 8%;
+}
+
+.hero-ring__fallback span {
+  position: absolute;
+  inset: 0 18%;
+  border-radius: 50%;
+  border: 10px solid transparent;
+  background:
+    conic-gradient(from 200deg, #3a332b, #f1dfbd, #5b5146, #1d1b19, #cfc3ad, #3a332b) border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0) border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0) border-box;
+  opacity: 0.85;
+}
+
+.hero-ring__fallback span + span {
+  inset: 1% 15% 1% 21%;
+  opacity: 0.55;
+}
