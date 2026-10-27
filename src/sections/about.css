@@ -1,58 +1,17 @@
 .about {
   background: var(--color-bg-raised);
+  /* the photo stack fans out past its column; never let it scroll the page sideways */
+  overflow-x: clip;
+}
+
+.about__photos {
+  /* leave room on the right for the back card when it fans out */
+  width: 86%;
 }
 
 .about__grid {
   display: grid;
   gap: var(--space-12);
-}
-
-.about__frame {
-  border-radius: var(--radius-md);
-}
-
-.about__parallax {
-  /* Over-size slightly so parallax travel never reveals an edge */
-  margin-block: -6%;
-}
-
-.about__portrait {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-.about__portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.about__portrait-fallback {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(70% 55% at 30% 25%, rgb(182 232 120 / 0.55), transparent 70%),
-    radial-gradient(60% 60% at 80% 85%, rgb(214 149 122 / 0.45), transparent 70%),
-    var(--paper-300);
-}
-
-.about__portrait-mono {
-  font-family: var(--font-display);
-  font-size: clamp(5rem, 14vw, 11rem);
-  font-weight: 500;
-  letter-spacing: -0.06em;
-  color: var(--ink-text);
-  opacity: 0.85;
-}
-
-.about__portrait-note {
-  position: absolute;
-  left: 20px;
-  top: calc(6% + 18px); /* clear of the parallax over-scan */
-  color: var(--ink-text);
 }
 
 .about__location {
@@ -65,9 +24,10 @@
   align-content: start;
 }
 
+/* Three full paragraphs: a step down from lead size keeps them comfortable to read */
 .about__bio {
-  font-size: var(--text-lead);
-  line-height: 1.55;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.65;
 }
 
 .about__cv {

@@ -1,0 +1,78 @@
+.photo-stack {
+  /* How far the card underneath travels: equal x and y = a 45° path to the lower right. */
+  --fan: 16%;
+  --swap: 340ms;
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.photo-stack__card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: 0 18px 40px -18px rgb(36 39 35 / 0.45);
+  cursor: pointer;
+  /* The stacking order changes halfway through the move, so a flip reads as
+     one card passing in front of the other rather than a sudden swap. */
+  transition:
+    transform var(--swap) var(--ease-out),
+    z-index 0s linear calc(var(--swap) / 2.5);
+}
+
+.photo-stack__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.photo-stack__card.is-top {
+  z-index: 2;
+}
+
+.photo-stack__card.is-under {
+  z-index: 1;
+}
+
+/* Split: the card underneath drops out along a 45° diagonal with a slight
+   turn, and the top card leans back a touch so the pair reads as two cards. */
+.photo-stack.is-open .is-under,
+.photo-stack:has(.photo-stack__card:focus-visible) .is-under {
+  transform: translate(var(--fan), var(--fan)) rotate(8deg);
+}
+
+.photo-stack.is-open .is-top,
+.photo-stack:has(.photo-stack__card:focus-visible) .is-top {
+  transform: translate(-3%, -2%) rotate(-3deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .photo-stack:hover .is-under {
+    transform: translate(var(--fan), var(--fan)) rotate(8deg);
+  }
+  .photo-stack:hover .is-top {
+    transform: translate(-3%, -2%) rotate(-3deg);
+  }
+  /* A small lift on the card underneath says it can be clicked */
+  .photo-stack:hover .is-under:hover {
+    transform: translate(calc(var(--fan) + 1.5%), calc(var(--fan) + 1.5%)) rotate(9deg);
+  }
+}
+
+.photo-stack__card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* Phones: a shorter fan so the card stays on screen */
+@media (max-width: 767px) {
+  .photo-stack {
+    --fan: 9%;
+  }
+}

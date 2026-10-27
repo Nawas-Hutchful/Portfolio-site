@@ -12,10 +12,10 @@ export interface SocialLink {
 }
 
 export const portfolio = {
-  // PLACEHOLDER: name, monogram and title. Also update <title> in index.html
-  // and the letters in public/favicon.svg.
-  name: 'Your Name',
-  monogram: 'YN',
+  // Name and monogram. If they change, also update <title> in index.html,
+  // the letters in public/favicon.svg and scripts/og-image.html.
+  name: 'Nawas Hutchful',
+  monogram: 'NH',
   title: 'Product Designer',
   // PLACEHOLDER: city / time zone, e.g. 'Accra, Ghana'. Leave '' to hide.
   location: '',
@@ -97,14 +97,31 @@ export const portfolio = {
   ],
 
   about: {
-    // PLACEHOLDER: replace with your own biography. Do not add employers,
-    // degrees or years of experience here unless they are accurate.
+    // One string per paragraph. Do not add employers, degrees or years of
+    // experience here unless they are accurate.
     bio: [
-      'I am a product designer who enjoys the messy beginning of a problem as much as the polish at the end. I work closely with researchers, engineers and product managers to turn unclear needs into products people can rely on.',
-      'Outside of client work I sketch, read about cognitive psychology, and collect examples of everyday interfaces that get the small things right.',
+      'I am a Product Designer and Agile Facilitator passionate about creating user-centered digital products and helping teams turn ideas into meaningful solutions. I specialize in UI/UX design, user research, wireframing, prototyping, and designing intuitive digital experiences that balance user needs with business objectives.',
+      'With a strong understanding of the product development process, I translate complex problems into practical solutions through design thinking, collaborative problem-solving, and iterative development. As an Agile Facilitator, I support effective teamwork, facilitate collaboration, encourage continuous improvement, and help teams maintain alignment throughout the product development lifecycle.',
+      'My multidisciplinary background in graphic design and front-end development enables me to bridge the gap between design, technology, and business goals. I am committed to building impactful products, improving user satisfaction, and fostering collaborative environments where teams can innovate, adapt, and deliver value continuously.',
     ],
-    // PLACEHOLDER: a real portrait. Leave src '' to show the generated composition.
-    portrait: { src: '', alt: 'Portrait of Your Name', width: 900, height: 1125 },
+    // Two stacked photos: `front` shows by default; hovering (or tapping) fans
+    // `back` out from behind it. Keep width/height matching the files.
+    photos: {
+      front: {
+        src: '/about/portrait-900.webp',
+        srcFull: '/about/portrait.webp',
+        alt: 'Nawas Hutchful smiling, wearing glasses and a patterned shirt',
+        width: 900,
+        height: 1237,
+      },
+      back: {
+        src: '/about/event-900.webp',
+        srcFull: '/about/event.webp',
+        alt: 'Nawas Hutchful seated with arms folded, listening at an event',
+        width: 900,
+        height: 1200,
+      },
+    },
     principles: [
       { title: 'Clarity over cleverness', detail: 'If people have to think about the interface, it is in the way.' },
       { title: 'Evidence before opinion', detail: 'Research and testing settle debates faster than taste.' },

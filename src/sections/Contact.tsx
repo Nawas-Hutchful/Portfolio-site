@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
 import { portfolio, visibleSocials } from '../data/portfolio'
 import { LineReveal, Reveal } from '../components/motion'
+import { HeroRing } from '../components/hero-ring/HeroRing'
 import './contact.css'
 
 export function Contact() {
@@ -24,6 +25,8 @@ export function Contact() {
   return (
     <section id="contact" className="section contact theme-dark" data-theme="dark" aria-labelledby="contact-title">
       <div className="contact__ambient" aria-hidden="true" />
+      <HeroRing variant="outro" className="contact__ring" />
+      <div className="contact__scrim" aria-hidden="true" />
       <div className="container">
         <Reveal>
           <p className="eyebrow">05 — Contact</p>

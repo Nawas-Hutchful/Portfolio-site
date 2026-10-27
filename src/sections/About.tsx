@@ -1,38 +1,8 @@
-import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { portfolio } from '../data/portfolio'
-import { ImageReveal, LineReveal, Parallax, Reveal } from '../components/motion'
+import { LineReveal, Reveal } from '../components/motion'
+import { PhotoStack } from '../components/ui/PhotoStack'
 import './about.css'
-
-function Portrait() {
-  const { portrait } = portfolio.about
-  const [failed, setFailed] = useState(false)
-
-  if (portrait.src && !failed) {
-    return (
-      <img
-        src={portrait.src}
-        alt={portrait.alt}
-        width={portrait.width}
-        height={portrait.height}
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-      />
-    )
-  }
-  // PLACEHOLDER portrait: replace by setting about.portrait.src in src/data/portfolio.ts
-  return (
-    <div className="about__portrait-fallback" role="img" aria-label="Portrait placeholder">
-      <span className="about__portrait-mono" aria-hidden="true">
-        {portfolio.monogram}
-      </span>
-      <span className="mono about__portrait-note" aria-hidden="true">
-        Portrait — replace me
-      </span>
-    </div>
-  )
-}
 
 export function About() {
   const { about } = portfolio
@@ -42,16 +12,9 @@ export function About() {
     <section id="about" className="section about theme-light" data-theme="light" aria-labelledby="about-title">
       <div className="container about__grid">
         <div className="about__media">
-          <ImageReveal className="about__frame">
-            {/* separate wrappers: the reveal scales one element, parallax moves another */}
-            <div>
-              <Parallax amount={10} className="about__parallax">
-                <div className="about__portrait" style={{ aspectRatio: `${about.portrait.width} / ${about.portrait.height}` }}>
-                  <Portrait />
-                </div>
-              </Parallax>
-            </div>
-          </ImageReveal>
+          <Reveal>
+            <PhotoStack front={about.photos.front} back={about.photos.back} className="about__photos" />
+          </Reveal>
           {portfolio.location && <p className="mono muted about__location">Based in {portfolio.location}</p>}
         </div>
 
