@@ -132,11 +132,7 @@ export const portfolio = {
       { title: 'Design', items: ['Interaction design', 'Information architecture', 'Visual design', 'Design systems'] },
       { title: 'Prototyping', items: ['Clickable prototypes', 'Motion studies', 'Front-end prototypes'] },
     ],
-    tools: ['Figma', 'FigJam', 'Maze', 'Notion', 'Jira', 'Protopie', 'HTML & CSS'],
-    // PLACEHOLDER: add real roles, e.g. { period: '2022 — Now', role: 'Product Designer', org: 'Company' }.
-    experience: [] as { period: string; role: string; org: string }[],
-    // PLACEHOLDER: add real education, e.g. { period: '2018 — 2021', title: 'BA Design', org: 'University' }.
-    education: [] as { period: string; title: string; org: string }[],
+    tools: ['Figma', 'FigJam', 'Figma Make', 'Notion', 'Jira', 'Claude Design', 'Claude Code', 'HTML & CSS'],
   },
 
   contact: {
