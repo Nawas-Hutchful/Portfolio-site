@@ -78,6 +78,8 @@
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border-strong);
   transition: border-color var(--dur-ui) var(--ease-standard);
+  /* lets the address size itself to this row's width (cqi below) */
+  container-type: inline-size;
 }
 
 .contact__email:hover .contact__email-row,
@@ -89,11 +91,15 @@
   flex: 1;
   min-width: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+  /* Keep the whole address on one line: the text is about 11.2em wide, so
+     divide the row width (less the arrow button and gap, ~80px) by a bit
+     more than that. Capped at 2.75rem on wide screens. If the address
+     changes length, adjust 11.8. */
+  font-size: min(2.75rem, calc((100cqi - 80px) / 11.8));
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .contact__email-icon {

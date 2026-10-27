@@ -20,8 +20,8 @@ export const portfolio = {
   // PLACEHOLDER: city / time zone, e.g. 'Accra, Ghana'. Leave '' to hide.
   location: '',
 
-  // PLACEHOLDER: the address the "Email me" button opens.
-  email: 'hello@example.com',
+  // The address the "Email me" link and "Copy email" button use (also shown in the mobile menu).
+  email: 'hutchfulnaz@gmail.com',
 
   // PLACEHOLDER: add real profile URLs. Links with an empty href are not rendered.
   socials: [
