@@ -4,14 +4,45 @@
   padding-bottom: clamp(4rem, 8vw, 8rem);
 }
 
+/* Layers, back to front: ambient → 3D ring (closing scene) → overlay → copy */
 .contact__ambient {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -3;
   background:
     radial-gradient(50% 60% at 85% 100%, rgb(182 232 120 / 0.12), transparent 70%),
     radial-gradient(40% 50% at 0% 0%, rgb(143 163 179 / 0.06), transparent 70%);
   pointer-events: none;
+}
+
+.contact__ring {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.6;
+}
+
+/* Same treatment as the hero, a little stronger: this scene has more small
+   text (body copy, email, buttons) sitting over the metal. */
+.contact__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 60% at 45% 55%, rgb(21 23 25 / 0.65), transparent 85%),
+    rgb(21 23 25 / 0.55);
+}
+
+.contact__body .lead,
+.contact__email-address {
+  text-shadow: 0 1px 16px rgb(17 19 21 / 0.85);
+}
+
+@media (max-width: 767px) {
+  .contact__ring {
+    opacity: 0.5;
+  }
 }
 
 .contact__title {

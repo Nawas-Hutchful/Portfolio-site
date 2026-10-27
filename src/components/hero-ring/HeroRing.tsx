@@ -5,6 +5,12 @@ import type { RingScene } from './ringScene'
 import './hero-ring.css'
 
 interface HeroRingProps {
+  /**
+   * 'intro' (hero): zoom-out entrance, then grows as the section scrolls away.
+   * 'outro' (closing scene): arrives large as the section scrolls in and
+   * settles to the hero's resting size by the end of the page.
+   */
+  variant?: 'intro' | 'outro'
   /** Called once the ring starts its entrance (or as soon as we know it can't). */
   onReady?: () => void
   className?: string
@@ -20,16 +26,19 @@ function canUseWebGL() {
 }
 
 /**
- * Decorative 3D rings for the hero. three.js is loaded after first paint so
- * it never delays the headline; without WebGL a CSS ring is shown instead.
+ * Decorative 3D rings. three.js is loaded after first paint so it never
+ * delays the headline; without WebGL a CSS ring is shown instead.
  */
-export function HeroRing({ onReady, className = '' }: HeroRingProps) {
+export function HeroRing({ variant = 'intro', onReady, className = '' }: HeroRingProps) {
+  const outro = variant === 'outro'
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<RingScene | null>(null)
   const readyRef = useRef(onReady)
   const [webgl] = useState(canUseWebGL)
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(webgl ? 'loading' : 'fallback')
+  // The outro scene is only built when it comes near the viewport.
+  const [armed, setArmed] = useState(!outro)
   const reduce = useReducedMotion()
   const finePointer = useFinePointer()
 
@@ -37,8 +46,17 @@ export function HeroRing({ onReady, className = '' }: HeroRingProps) {
     readyRef.current = onReady
   })
 
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (armed || !wrap || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && setArmed(true), { rootMargin: '100% 0px' })
+    io.observe(wrap)
+    return () => io.disconnect()
+  }, [armed])
+
   // Create the scene once; reduced motion is read at creation time.
   useEffect(() => {
+    if (!armed) return
     let cancelled = false
     const ready = () => readyRef.current?.()
 
@@ -52,7 +70,12 @@ export function HeroRing({ onReady, className = '' }: HeroRingProps) {
         if (cancelled || !canvasRef.current) return
         const scene = createRingScene(canvasRef.current)
         sceneRef.current = scene
-        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scene.showFinal()
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        if (outro) {
+          // Starts large; the scroll effect below takes it from here.
+          scene.setScroll(reduced ? 0 : 1)
+          scene.showFinal()
+        } else if (reduced) scene.showFinal()
         else scene.playEntrance()
         setStatus('ready')
         ready()
@@ -68,7 +91,7 @@ export function HeroRing({ onReady, className = '' }: HeroRingProps) {
       sceneRef.current?.dispose()
       sceneRef.current = null
     }
-  }, [webgl])
+  }, [webgl, armed, outro])
 
   // Keep the canvas sharp when the hero resizes.
   useEffect(() => {
@@ -79,27 +102,30 @@ export function HeroRing({ onReady, className = '' }: HeroRingProps) {
     return () => ro.disconnect()
   }, [status])
 
-  // Scroll zoom: the rings grow while the hero scrolls away and shrink back
-  // on the way up. Scrubbed, so it tracks the scrollbar exactly.
+  // Scroll zoom, scrubbed so it tracks the scrollbar and reverses on the way up.
+  // intro: grows while the hero scrolls away.
+  // outro: large as the section enters, back to resting size at the end of the page.
   useEffect(() => {
-    const hero = wrapRef.current?.parentElement
-    if (!hero || status !== 'ready' || reduce) return
+    const section = wrapRef.current?.parentElement
+    if (!section || status !== 'ready' || reduce) return
     const proxy = { p: 0 }
     const tween = gsap.to(proxy, {
       p: 1,
       ease: 'none',
-      onUpdate: () => sceneRef.current?.setScroll(proxy.p),
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5 },
+      onUpdate: () => sceneRef.current?.setScroll(outro ? 1 - proxy.p : proxy.p),
+      scrollTrigger: outro
+        ? { trigger: section, start: 'top bottom', endTrigger: document.documentElement, end: 'bottom bottom', scrub: 0.5 }
+        : { trigger: section, start: 'top top', end: 'bottom top', scrub: 0.5 },
     })
     return () => {
       tween.scrollTrigger?.kill()
       tween.kill()
       sceneRef.current?.setScroll(0)
     }
-  }, [status, reduce])
+  }, [status, reduce, outro])
 
   // Gentle cursor follow: mouse/trackpad only, never with reduced motion,
-  // and only while the hero is on screen.
+  // and only while the rings are on screen.
   useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap || status !== 'ready' || reduce || !finePointer) return
