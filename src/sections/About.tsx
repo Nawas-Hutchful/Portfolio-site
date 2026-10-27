@@ -6,7 +6,6 @@ import './about.css'
 
 export function About() {
   const { about } = portfolio
-  const isDev = import.meta.env.DEV
 
   return (
     <section id="about" className="section about theme-light" data-theme="light" aria-labelledby="about-title">
@@ -71,46 +70,6 @@ export function About() {
               ))}
             </ul>
           </Reveal>
-
-          {(about.experience.length > 0 || isDev) && (
-            <Reveal className="about__block">
-              <h3 className="mono about__label">Experience</h3>
-              {about.experience.length > 0 ? (
-                <ul role="list" className="about__timeline">
-                  {about.experience.map((e) => (
-                    <li key={`${e.org}-${e.period}`}>
-                      <span className="mono muted">{e.period}</span>
-                      <span>
-                        {e.role}, {e.org}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="placeholder-note">Dev only: add roles in src/data/portfolio.ts</p>
-              )}
-            </Reveal>
-          )}
-
-          {(about.education.length > 0 || isDev) && (
-            <Reveal className="about__block">
-              <h3 className="mono about__label">Education</h3>
-              {about.education.length > 0 ? (
-                <ul role="list" className="about__timeline">
-                  {about.education.map((e) => (
-                    <li key={`${e.org}-${e.period}`}>
-                      <span className="mono muted">{e.period}</span>
-                      <span>
-                        {e.title}, {e.org}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="placeholder-note">Dev only: add education in src/data/portfolio.ts</p>
-              )}
-            </Reveal>
-          )}
         </div>
       </div>
     </section>
