@@ -1,0 +1,74 @@
+# Automatically merges pull requests into main.
+#
+# For every pull request opened against main (from a branch in this repo):
+#   1. run the project checks: type-check, lint, tests, production build
+#   2. if they pass and GitHub reports no merge conflicts, merge into main
+#
+# A PR with failing checks, or with conflicts (it also gets a comment), stays
+# open and is tried again on the next push to its branch. Draft PRs are
+# skipped until they are marked ready for review.
+name: Auto-merge into main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+# One run per PR at a time; a new push cancels the older run.
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    # Only branches in this repository, never forks, and never drafts.
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  merge:
+    name: Merge into main
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Wait for GitHub to check for conflicts
+        id: mergeable
+        run: |
+          # GitHub works out mergeability in the background; UNKNOWN means "not yet".
+          for i in $(seq 1 20); do
+            state=$(gh pr view "$PR" --repo "$REPO" --json mergeable --jq .mergeable)
+            [ "$state" != "UNKNOWN" ] && break
+            sleep 6
+          done
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "Mergeable: $state"
+
+      - name: Merge
+        if: steps.mergeable.outputs.state == 'MERGEABLE'
+        run: gh pr merge "$PR" --repo "$REPO" --merge
+
+      - name: Report conflicts
+        if: steps.mergeable.outputs.state != 'MERGEABLE'
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --body "Auto-merge skipped: this branch has conflicts with main (status: ${{ steps.mergeable.outputs.state }}). Resolve them and push; the merge will be tried again automatically."
+          exit 1

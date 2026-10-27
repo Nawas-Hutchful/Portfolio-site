@@ -53,6 +53,19 @@ the fallback artwork is shown instead.
 - `quote` is for real, attributable quotes you have permission to publish.
 - `isPlaceholder: true` shows a "Placeholder case study" note. Remove it for real projects.
 
+## Pull requests into main merge automatically
+
+`.github/workflows/auto-merge.yml` runs on every pull request into `main` from a
+branch in this repo:
+
+1. It runs `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
+2. If all pass and GitHub reports no conflicts, it merges the PR (merge commit).
+3. If there are conflicts, it comments on the PR and leaves it open. Failing
+   checks also leave it open. Either way, the next push to the branch tries again.
+
+Draft PRs and PRs from forks are skipped. To stop auto-merging, delete or
+disable the workflow in the repository's **Actions** tab.
+
 ## Deploying
 
 This is a single-page app with client-side routes (`/work/<slug>`), so the host must serve
