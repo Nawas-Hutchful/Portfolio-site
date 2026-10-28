@@ -69,18 +69,21 @@
   transition: color var(--dur-ui) var(--ease-standard);
 }
 
-.nav__monogram {
-  display: grid;
-  place-items: center;
+/* public/logo.png is white on transparent; using it as a mask lets it take the
+   nav's text colour, so it stays visible when the nav switches to light. */
+.nav__logo {
+  flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  background: var(--lime-400);
-  color: var(--ink-900);
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  background: currentColor;
+  -webkit-mask: url('/logo.png') center / contain no-repeat;
+  mask: url('/logo.png') center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .nav__logo {
+    background: CanvasText;
+  }
 }
 
 .nav__name {
