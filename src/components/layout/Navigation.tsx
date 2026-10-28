@@ -47,9 +47,7 @@ export function Navigation() {
     <header className={`nav nav--${theme} ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="nav__bar container">
         <Link to="/" className="nav__brand" aria-label={`${portfolio.name}, home`}>
-          <span className="nav__monogram" aria-hidden="true">
-            {portfolio.monogram}
-          </span>
+          <span className="nav__logo" aria-hidden="true" />
           <span className="nav__name">{portfolio.name}</span>
         </Link>
 
