@@ -29,9 +29,31 @@ All personal content lives in two files. Anything marked `PLACEHOLDER` needs rep
   hero and philosophy copy, process stages, biography, principles, capabilities, tools,
   experience and education. Links with an empty `href`, an empty `cvUrl` and empty
   experience/education lists are hidden in production, so nothing broken or invented ships.
-- **`src/data/projects.ts`**: the selected projects and their case studies. The four
-  included projects are **sample content**. Replace them with real work (3–5 is ideal).
-  The `CaseStudy` type in `src/data/types.ts` defines every field.
+- **`src/data/projects.json`**: the selected projects and their case studies, in the order
+  they appear on the site. The four included projects are **sample content**. Replace them
+  with real work (3–5 is ideal). The `Project` type in `src/data/types.ts` defines every
+  field. Write case studies in the Case Study Builder (below) rather than by hand.
+
+### Writing a case study
+
+The Case Study Builder is a form with one panel per section of the project page and a live
+preview beside it. Its source is `scripts/case-study-builder.html`, published as a private
+claude.ai artifact: https://claude.ai/artifact/8soTz7FRWWF5tGn21zU3z7
+
+1. Open the builder, pick a case study or press **New case study**, and fill in each section.
+   The panel at the top lists required fields that are still empty.
+2. Press **Save** (or Ctrl/Cmd+S). Tick **Ready for the site** once every required field
+   is filled.
+3. Bring it into the site. Either ask Claude to sync the case studies marked ready, or press
+   **Copy JSON**, save it to a file and run:
+
+   ```bash
+   npm run case-study:import -- path/to/my-project.json
+   ```
+
+   This adds the project, or replaces the one with the same slug. To take one off the site,
+   run `npm run case-study:import -- --remove <slug>`.
+4. Run `npm test`, then open a pull request.
 
 Also update:
 

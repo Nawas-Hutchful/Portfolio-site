@@ -23,6 +23,22 @@ describe('project data', () => {
     }
   })
 
+  it('uses known values where projects.json cannot be type-checked', () => {
+    const arts = ['mobile', 'web', 'system', 'flow', 'wireframe', 'research', 'map']
+    for (const p of projects) {
+      const cs = p.caseStudy
+      expect(['Mobile', 'Web']).toContain(p.category)
+      expect(['lime', 'sand', 'slate', 'clay']).toContain(p.tone)
+      const comparison = cs.exploration.comparison ? [cs.exploration.comparison.before, cs.exploration.comparison.after] : []
+      for (const v of [p.cover, ...cs.flows.figures, ...cs.exploration.figures, ...cs.finalDesign.figures, ...comparison]) {
+        expect(arts).toContain(v.art)
+      }
+      for (const text of [p.title, p.summary, cs.overview, cs.problem.statement, cs.problem.detail]) {
+        expect(text.trim()).not.toBe('')
+      }
+    }
+  })
+
   it('only shows outcomes that name their source', () => {
     for (const p of projects) {
       const outcomes = [...(p.outcome ? [p.outcome] : []), ...(p.caseStudy.validation?.outcomes ?? [])]
