@@ -1,0 +1,977 @@
+<title>Case Study Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky toolbar, then the form and a live page preview side by side (tabs on narrow screens). */
+:root {
+  --bg: #f4f0e8;
+  --panel: #fbf9f4;
+  --field: #ffffff;
+  --ink: #242723;
+  --muted: #62645d;
+  --line: #ddd5c6;
+  --accent: #44701a;
+  --accent-fill: #b6e878;
+  --on-accent: #151719;
+  --warn: #8a5410;
+  --danger: #a3361f;
+  --focus: #44701a;
+  /* The preview copies the live site's own colours, so it stays the same in both themes. */
+  --pv-dark: #151719;
+  --pv-dark-raised: #222528;
+  --pv-paper: #f4f0e8;
+  --pv-paper-2: #ebe5d9;
+  --pv-text-dark: #242723;
+  --pv-text-light: #f4f0e8;
+  --pv-muted-dark: #62645d;
+  --pv-muted-light: #b9bdb8;
+  --pv-lime: #b6e878;
+  --pv-lime-text: #44701a;
+  --tone-lime: #b6e878;
+  --tone-sand: #e2c9a0;
+  --tone-slate: #8fa3b3;
+  --tone-clay: #d6957a;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bar-h: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151719; --panel: #1b1e20; --field: #222528; --ink: #f4f0e8; --muted: #b9bdb8;
+    --line: #34383b; --accent: #b6e878; --accent-fill: #b6e878; --warn: #e6b56c; --danger: #f08b74; --focus: #b6e878;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151719; --panel: #1b1e20; --field: #222528; --ink: #f4f0e8; --muted: #b9bdb8;
+  --line: #34383b; --accent: #b6e878; --accent-fill: #b6e878; --warn: #e6b56c; --danger: #f08b74; --focus: #b6e878;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- Toolbar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+.bar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 12px; max-width: 1600px; margin: 0 auto; }
+.brand { display: flex; flex-direction: column; margin-right: auto; min-width: 0; }
+.brand h1 { font-size: 18px; letter-spacing: -0.01em; }
+.brand p { color: var(--muted); font-size: 13px; }
+@media (max-width: 900px) { .brand p { display: none; } .bar__inner { padding-block: 10px; gap: 8px 12px; } }
+.picker { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.picker select { max-width: 260px; min-width: 0; }
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.status[data-tone="dirty"] { color: var(--warn); }
+.status[data-tone="ok"] { color: var(--accent); }
+.status[data-tone="error"] { color: var(--danger); white-space: normal; }
+
+.btn { border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 500; font-size: 14px; line-height: 1.2; }
+.btn:hover { border-color: var(--muted); }
+.btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.btn--primary:hover { filter: brightness(0.95); border-color: var(--accent-fill); }
+.btn--danger { color: var(--danger); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.check--ready { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); }
+.check--ready:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+
+.notice { max-width: 1600px; margin: 0 auto; }
+.notice__box { margin-top: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.notice__box p { flex: 1 1 280px; }
+.notice__box[data-tone="warn"] { border-color: var(--warn); }
+
+.tabs { display: none; gap: 4px; padding-block: 12px 0; }
+.tabs button { flex: 1; border: 1px solid var(--line); background: var(--field); padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 500; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- Work area ---------- */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; max-width: 1600px; margin: 0 auto; padding-block: 20px 64px; align-items: start; }
+.pane-form { min-width: 0; display: grid; gap: 20px; }
+.pane-preview { min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h) + 20px); max-height: calc(100vh - var(--bar-h) - 40px); overflow: auto; border-radius: 14px; border: 1px solid var(--line); }
+@media (max-width: 1100px) {
+  .tabs { display: flex; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .pane-preview { position: static; max-height: none; }
+  body[data-view="write"] .pane-preview, body[data-view="preview"] .pane-form { display: none; }
+}
+
+/* ---------- Checklist ---------- */
+.todo { padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); display: grid; gap: 8px; }
+.todo__head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.todo__head h2 { font-size: 16px; }
+.todo ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.todo li a { display: inline-block; font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--field); }
+.todo li a:hover { border-color: var(--muted); }
+.todo li.warn a { border-style: dashed; color: var(--warn); }
+.todo__done { color: var(--accent); font-weight: 500; }
+
+/* ---------- Form sections ---------- */
+.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 16px; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.sec-head { display: grid; gap: 6px; }
+.sec-n { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sec-n b { color: var(--accent); font-weight: 500; }
+.sec-head h2 { font-size: 22px; letter-spacing: -0.01em; }
+.sec-intro { color: var(--muted); max-width: 65ch; }
+details.ask { font-size: 14px; }
+details.ask summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; }
+details.ask ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); display: grid; gap: 2px; }
+details.ask .example { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--line); color: var(--muted); font-style: italic; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.grid > .wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.lab-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lab-row label, .lab-row .lab { font-weight: 500; font-size: 14px; }
+.req { color: var(--danger); margin-left: 3px; }
+.guide { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.guide[data-state="ok"] { color: var(--accent); }
+.guide[data-state="warn"] { color: var(--warn); }
+.hint { font-size: 13px; color: var(--muted); }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 14px;
+}
+textarea { resize: vertical; line-height: 1.5; }
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
+input[data-kind="slug"] { font-family: var(--font-mono); font-size: 13px; }
+.is-missing { border-color: var(--danger) !important; }
+
+.strings { display: grid; gap: 8px; }
+.str-row { display: flex; gap: 8px; align-items: start; }
+.str-row > :first-child { flex: 1; }
+.icon-btn { flex: none; width: 36px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; }
+.icon-btn:hover { color: var(--danger); border-color: var(--danger); }
+.add { justify-self: start; border: 1px dashed var(--line); background: transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 13px; color: var(--accent); font-weight: 500; }
+.add:hover { border-color: var(--accent); }
+
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; display: grid; gap: 12px; background: var(--bg); }
+.item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item-n { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.link-btn { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; }
+.link-btn:hover { color: var(--danger); }
+
+fieldset.obj { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; margin: 0; min-width: 0; }
+fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
+.opt { display: grid; gap: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; }
+.opt[data-on="true"] { border-style: solid; }
+
+.danger-zone { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; }
+.danger-zone p { color: var(--muted); font-size: 14px; flex: 1 1 260px; }
+
+/* ---------- Preview (mirrors the live case study page) ---------- */
+.pv { font-family: var(--font-body); background: var(--pv-paper); color: var(--pv-text-dark); }
+.pv-label { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 8px; padding: 8px 16px; background: var(--pv-dark); color: var(--pv-muted-light); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.pv-dark { background: var(--pv-dark); color: var(--pv-text-light); }
+.pv-hero { padding: 40px 28px 28px; display: grid; gap: 16px; }
+.pv-back { font-size: 13px; color: var(--pv-muted-light); }
+.pv-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.pv-dark .pv-eyebrow { color: var(--pv-lime); }
+.pv-light .pv-eyebrow { color: var(--pv-lime-text); }
+.pv-hero h1 { font-size: clamp(32px, 4vw, 52px); line-height: 1; letter-spacing: -0.035em; font-weight: 600; }
+.pv-lead { font-size: 17px; max-width: 52ch; color: var(--pv-muted-light); }
+.pv-note { font-family: var(--font-mono); font-size: 11px; color: var(--pv-lime); }
+.pv-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 20px; margin: 8px 0 0; border-top: 1px solid #34383b; padding-top: 16px; }
+.pv-meta dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pv-muted-light); }
+.pv-meta dd { margin: 4px 0 0; font-size: 13px; }
+.pv-sec { padding: 36px 28px; display: grid; gap: 16px; border-top: 1px solid var(--pv-paper-2); }
+.pv-dark.pv-sec { border-top-color: #222528; }
+.pv-sec h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+.pv-prose { max-width: 60ch; font-size: 15px; line-height: 1.6; }
+.pv-prose--lead { font-size: 18px; }
+.pv-statement { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; max-width: 26ch; }
+.pv-muted { color: var(--pv-muted-dark); }
+.pv-dark .pv-muted { color: var(--pv-muted-light); }
+.pv-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.pv-card { border: 1px solid var(--pv-paper-2); border-radius: 12px; padding: 16px; display: grid; gap: 6px; background: #fbf9f4; }
+.pv-dark .pv-card { border-color: #34383b; background: var(--pv-dark-raised); }
+.pv-card h3 { font-size: 16px; }
+.pv-card p { font-size: 14px; }
+.pv-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-chips li { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid #c9c0ae; }
+.pv-num { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: n; }
+.pv-num li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; counter-increment: n; border-top: 1px solid var(--pv-paper-2); padding-top: 12px; }
+.pv-num li::before { content: counter(n, decimal-leading-zero); font-family: var(--font-mono); font-size: 12px; color: var(--pv-lime-text); grid-row: span 2; padding-top: 3px; }
+.pv-num h3 { font-size: 17px; }
+.pv-num p { font-size: 14px; }
+.pv-figs { display: grid; gap: 14px; }
+.pv-figs--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pv-figs--feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pv-figs--feature > :first-child { grid-column: 1 / -1; }
+.pv-fig { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pv-img { max-width: 100%; border-radius: 10px; display: grid; place-items: center; text-align: center; padding: 12px; color: #151719; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; overflow: hidden; }
+.pv-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-img--photo { padding: 0; }
+.pv-img[data-tone="lime"] { background: var(--tone-lime); }
+.pv-img[data-tone="sand"] { background: var(--tone-sand); }
+.pv-img[data-tone="slate"] { background: var(--tone-slate); }
+.pv-img[data-tone="clay"] { background: var(--tone-clay); }
+.pv-fig figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--pv-muted-dark); }
+.pv-dark .pv-fig figcaption { color: var(--pv-muted-light); }
+.pv-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pv-compare .pv-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pv-muted-dark); }
+.pv-outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0; }
+.pv-outcomes dt { font-family: var(--font-display); font-size: 34px; letter-spacing: -0.03em; }
+.pv-outcomes dd { margin: 0; font-size: 14px; display: grid; gap: 4px; }
+.pv-outcomes small { font-family: var(--font-mono); font-size: 10px; color: var(--pv-muted-dark); }
+.pv-quote { margin: 0; padding-left: 16px; border-left: 2px solid var(--pv-lime-text); font-family: var(--font-display); font-size: 20px; line-height: 1.3; }
+.pv-quote cite { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: 11px; font-style: normal; color: var(--pv-muted-dark); }
+.pv-lessons { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; max-width: 60ch; }
+.pv-empty { color: #b0453a; font-style: italic; font-size: 0.9em; }
+.pv-dark .pv-empty { color: #f08b74; }
+.pv-skip { padding: 14px 28px; font-family: var(--font-mono); font-size: 11px; color: var(--pv-muted-dark); border-top: 1px dashed #c9c0ae; }
+@media (prefers-reduced-motion: no-preference) { .bar, .btn { transition: background-color 160ms, border-color 160ms; } }
+</style>
+
+<header class="bar gutter" id="bar">
+  <div class="bar__inner">
+    <div class="brand">
+      <h1>Case Study Builder</h1>
+      <p>Write each project page here. Saved case studies go on the portfolio site.</p>
+    </div>
+    <div class="picker">
+      <label for="picker" class="mono" style="color:var(--muted)">EDITING</label>
+      <select id="picker" aria-label="Case study to edit"><option>Loading…</option></select>
+      <button type="button" class="btn" id="btn-new">New case study</button>
+    </div>
+    <div class="actions">
+      <label class="check check--ready" id="ready-wrap" title="Fill every required field first">
+        <input type="checkbox" id="ready"> Ready for the site
+      </label>
+      <span class="status" id="status" role="status" aria-live="polite">Loading…</span>
+      <button type="button" class="btn" id="btn-copy">Copy JSON</button>
+      <button type="button" class="btn btn--primary" id="btn-save">Save</button>
+    </div>
+  </div>
+</header>
+
+<div class="notice gutter" id="notice" hidden></div>
+
+<div class="tabs gutter" role="tablist" aria-label="View">
+  <button type="button" role="tab" id="tab-write" aria-selected="true">Write</button>
+  <button type="button" role="tab" id="tab-preview" aria-selected="false">Preview</button>
+</div>
+
+<main class="work gutter">
+  <div class="pane-form">
+    <div class="todo" id="todo" aria-live="polite"></div>
+    <form id="form" autocomplete="off" novalidate></form>
+    <div class="danger-zone" id="danger" hidden></div>
+  </div>
+  <aside class="pane-preview" id="preview" aria-label="Page preview"></aside>
+</main>
+
+<script>
+(() => {
+  'use strict'
+
+  /* ---------- Content model (mirrors src/data/types.ts) ---------- */
+  const TONES = ['lime', 'sand', 'slate', 'clay']
+  const ARTS = ['mobile', 'web', 'system', 'flow', 'wireframe', 'research', 'map']
+  const newFig = (art = 'wireframe') => ({ src: '', alt: '', caption: '', width: 1600, height: 1000, art })
+  const pair = () => ({ title: '', detail: '' })
+
+  const blankProject = () => ({
+    slug: '', title: '', summary: '', category: 'Mobile', year: String(new Date().getFullYear()), role: '', tools: [''], tone: 'lime',
+    featured: false, isPlaceholder: false,
+    cover: { src: '', alt: '', width: 1600, height: 1000, art: 'mobile' },
+    caseStudy: {
+      timeline: '', team: '', platform: '', overview: '',
+      problem: { statement: '', detail: '' },
+      users: { summary: '', segments: [{ name: '', context: '' }, { name: '', context: '' }] },
+      research: { approach: '', methods: ['', '', ''], findings: [pair(), pair()] },
+      challenges: [pair(), pair()],
+      flows: { summary: '', figures: [newFig('flow')] },
+      exploration: { summary: '', figures: [newFig(), newFig()] },
+      finalDesign: { summary: '', highlights: [pair(), pair()], figures: [newFig('mobile'), newFig('mobile'), newFig('system')] },
+      lessons: ['', ''],
+    },
+  })
+
+  /* ---------- Form schema: one entry per section of the live page ---------- */
+  const FIG = [
+    { k: 'caption', label: 'Caption', type: 'text', req: true, wide: true, ph: 'Short label shown under the image' },
+    { k: 'alt', label: 'Alt text', type: 'text', req: true, wide: true, ph: 'What the image shows, for screen readers' },
+    { k: 'src', label: 'Image file', type: 'text', wide: true, ph: '/work/my-project/flow.png', hint: 'Put the file in public/work/&lt;slug&gt;/ in the site repo. Leave empty to show a drawn placeholder.' },
+    { k: 'width', label: 'Width (px)', type: 'number', req: true },
+    { k: 'height', label: 'Height (px)', type: 'number', req: true },
+    { k: 'art', label: 'Placeholder drawing', type: 'select', options: ARTS, wide: true },
+  ]
+  const COVER = FIG.filter((f) => f.k !== 'caption')
+  const PAIR = (t, d, tph, dph) => [
+    { k: 'title', label: t, type: 'text', req: true, wide: true, ph: tph },
+    { k: 'detail', label: d, type: 'textarea', rows: 2, req: true, wide: true, ph: dph },
+  ]
+  const OUTCOME = [
+    { k: 'value', label: 'Result', type: 'text', req: true, ph: '38% or 4 of 5' },
+    { k: 'label', label: 'What it measures', type: 'text', req: true, ph: 'Fewer incomplete visit records' },
+    { k: 'source', label: 'Source (shown on the page)', type: 'text', req: true, wide: true, ph: 'Usability test, 12 participants, May 2025' },
+  ]
+
+  const SECTIONS = [
+    {
+      id: 'hero', label: 'Project card and page header',
+      intro: 'Shown on the project card on the home page and at the top of the case study.',
+      fields: [
+        { p: 'title', label: 'Project name', type: 'text', req: true, ph: 'Fieldnote' },
+        { p: 'slug', label: 'URL slug', type: 'slug', req: true, ph: 'fieldnote', hint: 'Lowercase words joined by hyphens. The page lives at /work/&lt;slug&gt;.' },
+        { p: 'summary', label: 'One-line summary', type: 'textarea', rows: 2, req: true, wide: true, words: [12, 30], ph: 'What it is and who it helps, in one sentence' },
+        { p: 'category', label: 'Category', type: 'select', options: ['Mobile', 'Web'] },
+        { p: 'year', label: 'Year', type: 'text', req: true, ph: '2025' },
+        { p: 'role', label: 'Your role', type: 'text', req: true, ph: 'Lead product designer' },
+        { p: 'caseStudy.timeline', label: 'Timeline', type: 'text', req: true, ph: '14 weeks' },
+        { p: 'caseStudy.team', label: 'Team', type: 'text', req: true, ph: '1 designer, 3 engineers, 1 PM' },
+        { p: 'caseStudy.platform', label: 'Platform', type: 'text', req: true, ph: 'Android' },
+        { p: 'tools', label: 'Tools', type: 'strings', req: true, ph: 'Figma', add: 'Add tool', wide: true },
+        { p: 'tone', label: 'Card colour', type: 'select', options: TONES },
+        { p: 'featured', label: 'Feature this project (full-width card on the home page)', type: 'check' },
+        { p: 'isPlaceholder', label: 'Sample content (shows a “placeholder” note on the page)', type: 'check' },
+        { p: 'cover', label: 'Cover image', type: 'object', fields: COVER },
+        { p: 'outcome', label: 'Show a result on the project card', type: 'optional', make: () => ({ value: '', label: '', source: '' }), fields: OUTCOME, hint: 'Only a verified result with a source you can name.' },
+      ],
+    },
+    {
+      id: 'overview', num: true, label: 'Overview',
+      intro: 'In two or three sentences: what the product is, who it serves, and what part of the work you did.',
+      ask: ['What is it, in one plain sentence?', 'Who is it for?', 'What parts did you work on (research, flows, UI, design system)?'],
+      example: 'Fieldnote replaces paper visit forms with a guided mobile flow that works without a connection. I led research, information architecture, interaction design and the first component library.',
+      fields: [{ p: 'caseStudy.overview', label: 'Overview', type: 'textarea', rows: 4, req: true, wide: true, words: [40, 70] }],
+    },
+    {
+      id: 'problem', num: true, label: 'Problem',
+      intro: 'One sentence that names the problem from the user’s side, then a short paragraph on why it mattered. The sentence is shown in large type, so it has to stand on its own.',
+      ask: ['What were people struggling with, in their words?', 'What did that cost: time, errors, money, trust?', 'How did you find out it was a problem?'],
+      example: 'Health workers were spending more time on paperwork than with the families they visited.',
+      fields: [
+        { p: 'caseStudy.problem.statement', label: 'Problem statement', type: 'textarea', rows: 2, req: true, wide: true, words: [0, 20], hint: 'Describe the struggle, not the feature. Avoid “Users needed a dashboard”.' },
+        { p: 'caseStudy.problem.detail', label: 'Why it mattered', type: 'textarea', rows: 3, req: true, wide: true, words: [40, 70] },
+      ],
+    },
+    {
+      id: 'users', num: true, label: 'Users and context',
+      intro: 'Who used the product and the conditions they used it in. Each user group becomes a card on the page.',
+      ask: ['Where and when do they use it?', 'What are they trying to get done?', 'What limits them (connectivity, time pressure, accessibility needs, shared devices)?'],
+      fields: [
+        { p: 'caseStudy.users.summary', label: 'Summary', type: 'textarea', rows: 2, req: true, wide: true, guide: '1–2 sentences' },
+        { p: 'caseStudy.users.segments', label: 'User groups', type: 'list', count: [1, 3], item: 'User group', make: () => ({ name: '', context: '' }), wide: true,
+          fields: [{ k: 'name', label: 'Group name', type: 'text', req: true, wide: true, ph: 'Supervisors' }, { k: 'context', label: 'Situation, goal and constraints', type: 'textarea', rows: 2, req: true, wide: true }] },
+      ],
+    },
+    {
+      id: 'research', num: true, label: 'Research',
+      intro: 'How you learned about the problem, and the findings that changed the design. Methods show as tags; findings show as a numbered list.',
+      ask: ['What did you assume going in that turned out wrong?', 'What did you see or hear more than once?', 'How many people did you talk to, or watch? Give the real number if you know it.'],
+      fields: [
+        { p: 'caseStudy.research.approach', label: 'Approach', type: 'textarea', rows: 2, req: true, wide: true, guide: '1–2 sentences' },
+        { p: 'caseStudy.research.methods', label: 'Methods you actually used', type: 'strings', req: true, count: [3, 6], ph: 'Contextual inquiry', add: 'Add method', wide: true },
+        { p: 'caseStudy.research.findings', label: 'Findings', type: 'list', count: [2, 4], item: 'Finding', make: pair, wide: true,
+          fields: PAIR('Insight, stated as a fact', 'What you saw and what it meant for the design', 'Connectivity is the exception') },
+      ],
+    },
+    {
+      id: 'challenges', num: true, label: 'Design challenges',
+      intro: 'The hard tensions the design had to resolve. Name the trade-off, not just the task. Each should connect to a finding or a user constraint.',
+      ask: ['Which two goals pulled against each other?', 'What constraint couldn’t you change (technology, budget, policy, timeline)?', 'What did you choose to leave out, and why?'],
+      fields: [
+        { p: 'caseStudy.challenges', label: 'Challenges', type: 'list', count: [2, 3], item: 'Challenge', make: pair, wide: true,
+          fields: PAIR('The tension', 'What made it hard and which way you leaned', 'Guidance without friction') },
+      ],
+    },
+    {
+      id: 'flows', num: true, label: 'Flows and IA',
+      intro: 'How the experience is organised: the main user flow and the structure behind it. Images show full width, one under another.',
+      ask: ['What principle did you organise around: tasks, topics, roles, frequency?', 'Which path matters most, and how many steps does it take?'],
+      fields: [
+        { p: 'caseStudy.flows.summary', label: 'Organising idea', type: 'textarea', rows: 2, req: true, wide: true, guide: '1–2 sentences' },
+        { p: 'caseStudy.flows.figures', label: 'Diagrams', type: 'list', count: [1, 3], item: 'Diagram', make: () => newFig('flow'), fields: FIG, wide: true },
+      ],
+    },
+    {
+      id: 'exploration', num: true, label: 'Exploration',
+      intro: 'The options you tried and why one won. An optional side-by-side comparison, then a two-column grid of wireframes.',
+      ask: ['How many directions did you explore?', 'What evidence settled it: a test, a constraint, a stakeholder’s priority?'],
+      fields: [
+        { p: 'caseStudy.exploration.summary', label: 'Options and what decided between them', type: 'textarea', rows: 2, req: true, wide: true, guide: '1–2 sentences' },
+        { p: 'caseStudy.exploration.comparison', label: 'Show a before-and-after comparison', type: 'optional', hint: 'Worth having for your strongest project.',
+          make: () => ({ before: newFig('wireframe'), after: newFig('mobile'), note: '' }),
+          fields: [
+            { k: 'before', label: 'Explored option', type: 'object', fields: FIG },
+            { k: 'after', label: 'Chosen direction', type: 'object', fields: FIG },
+            { k: 'note', label: 'Why the chosen option won', type: 'text', req: true, wide: true },
+          ] },
+        { p: 'caseStudy.exploration.figures', label: 'Wireframes and sketches', type: 'list', count: [2, 4], even: true, item: 'Image', make: () => newFig('wireframe'), fields: FIG, wide: true },
+      ],
+    },
+    {
+      id: 'final', num: true, label: 'Final design',
+      intro: 'The finished interface and the interactions that matter. Dark background, one wide image, then a two-column grid. Put your strongest screen first.',
+      ask: ['What would a user notice first?', 'Which detail took the most iteration to get right?', 'What states did you design beyond the ideal one (empty, error, offline, loading)?'],
+      fields: [
+        { p: 'caseStudy.finalDesign.summary', label: 'What it does differently and why it works', type: 'textarea', rows: 2, req: true, wide: true, guide: '1–2 sentences' },
+        { p: 'caseStudy.finalDesign.highlights', label: 'Highlights', type: 'list', count: [2, 3], item: 'Highlight', make: pair, wide: true,
+          fields: PAIR('Feature or interaction', 'What it does for the user', 'Follow-up first') },
+        { p: 'caseStudy.finalDesign.figures', label: 'Final screens', type: 'list', count: [3, 3], item: 'Screen', make: () => newFig('mobile'), fields: FIG, wide: true },
+      ],
+    },
+    {
+      id: 'validation', num: true, optional: 'caseStudy.validation', label: 'Validation',
+      intro: 'How you tested the design and what you measured. Leave it off until the project has actually been tested; the page skips the section and renumbers.',
+      fields: [
+        { p: 'caseStudy.validation', label: 'Include a validation section', type: 'optional', make: () => ({ summary: '', outcomes: [] }),
+          hint: 'Only results you can trace to a source. No estimated numbers. Under an NDA, use relative results.',
+          fields: [
+            { k: 'summary', label: 'How you tested', type: 'textarea', rows: 2, req: true, wide: true, guide: 'method, participants, when' },
+            { k: 'outcomes', label: 'Measured results', type: 'list', count: [0, 3], item: 'Result', make: () => ({ value: '', label: '', source: '' }), fields: OUTCOME, wide: true },
+          ] },
+        { p: 'caseStudy.quote', label: 'Add a quote', type: 'optional', make: () => ({ text: '', attribution: '' }), hint: 'A real quote you have permission to publish. Shown inside Validation.',
+          fields: [
+            { k: 'text', label: 'Quote', type: 'textarea', rows: 2, req: true, wide: true },
+            { k: 'attribution', label: 'Attribution', type: 'text', req: true, wide: true, ph: 'Field supervisor' },
+          ] },
+      ],
+    },
+    {
+      id: 'lessons', num: true, label: 'Lessons learned',
+      intro: 'What you’d carry into the next project. A good lesson could only have come from this project.',
+      ask: ['What would you do differently with what you know now?', 'What surprised you about the users, the team or the process?', 'What do you now do by default because of this project?'],
+      fields: [{ p: 'caseStudy.lessons', label: 'Lessons', type: 'strings', multiline: true, req: true, count: [2, 3], add: 'Add lesson', wide: true }],
+    },
+  ]
+
+  /* ---------- Helpers ---------- */
+  const $ = (s) => document.querySelector(s)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const clone = (o) => JSON.parse(JSON.stringify(o))
+  const getPath = (o, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o)
+  const setPath = (o, path, val) => {
+    const ks = path.split('.')
+    let cur = o
+    ks.slice(0, -1).forEach((k, i) => { if (cur[k] == null) cur[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; cur = cur[k] })
+    cur[ks[ks.length - 1]] = val
+  }
+  const delPath = (o, path) => {
+    const ks = path.split('.')
+    const parent = ks.length > 1 ? getPath(o, ks.slice(0, -1).join('.')) : o
+    if (parent) delete parent[ks[ks.length - 1]]
+  }
+  const idOf = (path) => 'f-' + path.replace(/\./g, '-')
+  const words = (s) => (String(s || '').trim().match(/\S+/g) || []).length
+  const filled = (v) => String(v ?? '').trim() !== ''
+  const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+  const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+  /* ---------- State ---------- */
+  const state = { p: blankProject(), orig: null, ready: false, order: null, dirty: false, savedAt: null, slugTouched: false }
+  let entries = new Map()
+  let db = null
+  let canWrite = true
+  let loadedOnce = false
+  let makers = {}
+  let pending = null
+
+  /* ---------- Form rendering ---------- */
+  function wordGuide(range, n) {
+    const [a, b] = range
+    const aim = a ? `aim ${a}–${b}` : `under ${b}`
+    const st = n === 0 ? '' : (n >= a && n <= b ? 'ok' : 'warn')
+    return { text: `${n} words · ${aim}`, st }
+  }
+  function countGuide(f, n) {
+    const [a, b] = f.count
+    const aim = a === b ? `${a} needed` : `${a}–${b}`
+    let ok = n >= a && n <= b
+    if (f.even && n % 2) ok = false
+    return { text: `${n} · ${aim}${f.even ? ', even number' : ''}`, st: ok ? 'ok' : 'warn' }
+  }
+  function labRow(id, f, guide) {
+    const req = f.req ? '<span class="req" aria-hidden="true">*</span>' : ''
+    const g = guide ? `<span class="guide" id="${id}-count" data-state="${guide.st || ''}">${esc(guide.text)}</span>` : ''
+    return `<div class="lab-row"><label for="${id}">${esc(f.label)}${req}</label>${g}</div>`
+  }
+  function fieldHTML(f, base) {
+    const path = base ? `${base}.${f.k}` : f.p
+    const val = getPath(state.p, path)
+    const id = idOf(path)
+    const wide = f.wide ? ' wide' : ''
+    const hint = f.hint ? `<p class="hint">${f.hint}</p>` : ''
+    const req = f.req ? ' data-req="1"' : ''
+    switch (f.type) {
+      case 'text': case 'slug': case 'number': {
+        const t = f.type === 'number' ? 'number' : 'text'
+        const extra = f.type === 'slug' ? ' spellcheck="false" autocapitalize="off"' : (f.type === 'number' ? ' min="1" step="1" inputmode="numeric"' : '')
+        return `<div class="field${wide}">${labRow(id, f, f.guide ? { text: f.guide } : null)}<input type="${t}" id="${id}" data-path="${path}" data-kind="${f.type}"${req} value="${esc(val ?? '')}" placeholder="${esc(f.ph || '')}"${extra}>${hint}</div>`
+      }
+      case 'textarea': {
+        const g = f.words ? wordGuide(f.words, words(val)) : (f.guide ? { text: f.guide } : null)
+        return `<div class="field${wide}">${labRow(id, f, g)}<textarea id="${id}" rows="${f.rows || 3}" data-path="${path}" data-kind="textarea"${req}${f.words ? ` data-words="${f.words.join(',')}"` : ''} placeholder="${esc(f.ph || '')}">${esc(val ?? '')}</textarea>${hint}</div>`
+      }
+      case 'select':
+        return `<div class="field${wide}">${labRow(id, f)}<select id="${id}" data-path="${path}" data-kind="select">${f.options.map((o) => `<option value="${o}"${o === val ? ' selected' : ''}>${o[0].toUpperCase() + o.slice(1)}</option>`).join('')}</select>${hint}</div>`
+      case 'check':
+        return `<label class="check wide"><input type="checkbox" id="${id}" data-path="${path}" data-kind="check"${val ? ' checked' : ''}> ${esc(f.label)}</label>`
+      case 'strings': {
+        const list = Array.isArray(val) ? val : []
+        const g = f.count ? countGuide(f, list.filter(filled).length) : null
+        const rows = list.map((v, i) => {
+          const pid = idOf(`${path}.${i}`)
+          const input = f.multiline
+            ? `<textarea id="${pid}" rows="2" data-path="${path}.${i}" data-kind="textarea" aria-label="${esc(f.label)} ${i + 1}">${esc(v)}</textarea>`
+            : `<input type="text" id="${pid}" data-path="${path}.${i}" data-kind="text" aria-label="${esc(f.label)} ${i + 1}" value="${esc(v)}" placeholder="${esc(f.ph || '')}">`
+          return `<div class="str-row">${input}<button type="button" class="icon-btn" data-remove="${path}" data-index="${i}" aria-label="Remove ${esc(f.label)} ${i + 1}">×</button></div>`
+        }).join('')
+        makers[path] = () => ''
+        const firstId = list.length ? idOf(`${path}.0`) : id
+        return `<div class="field${wide}" id="${id}-wrap"${list.length ? '' : ` tabindex="-1"`}><div class="lab-row"><label for="${firstId}" class="lab">${esc(f.label)}${f.req ? '<span class="req" aria-hidden="true">*</span>' : ''}</label>${g ? `<span class="guide" id="${id}-count" data-state="${g.st}">${esc(g.text)}</span>` : ''}</div><div class="strings" id="${id}">${rows}</div><button type="button" class="add" data-add="${path}">+ ${esc(f.add || 'Add')}</button>${hint}</div>`
+      }
+      case 'list': {
+        const list = Array.isArray(val) ? val : []
+        const g = f.count ? countGuide(f, list.length) : null
+        makers[path] = f.make
+        const items = list.map((_, i) => `<li class="item"><div class="item-head"><span class="item-n">${esc(f.item)} ${i + 1}</span><button type="button" class="link-btn" data-remove="${path}" data-index="${i}">Remove</button></div><div class="grid">${f.fields.map((sf) => fieldHTML(sf, `${path}.${i}`)).join('')}</div></li>`).join('')
+        return `<div class="field${wide}" id="${id}-wrap" tabindex="-1"><div class="lab-row"><span class="lab">${esc(f.label)}</span>${g ? `<span class="guide" id="${id}-count" data-state="${g.st}">${esc(g.text)}</span>` : ''}</div><ol class="items">${items}</ol><button type="button" class="add" data-add="${path}">+ Add ${esc(f.item.toLowerCase())}</button>${hint}</div>`
+      }
+      case 'object':
+        return `<fieldset class="obj wide"><legend>${esc(f.label)}</legend><div class="grid">${f.fields.map((sf) => fieldHTML(sf, path)).join('')}</div></fieldset>`
+      case 'optional': {
+        const on = val != null
+        makers[path] = f.make
+        const body = on ? `<div class="grid">${f.fields.map((sf) => fieldHTML(sf, path)).join('')}</div>` : ''
+        return `<div class="opt wide" data-on="${on}"><label class="check"><input type="checkbox" id="${id}-on" data-optional="${path}"${on ? ' checked' : ''}> ${esc(f.label)}</label>${hint}${body}</div>`
+      }
+    }
+    return ''
+  }
+
+  function sectionNumbers() {
+    const nums = {}
+    let n = 0
+    SECTIONS.forEach((s) => {
+      if (!s.num) return
+      if (s.optional && getPath(state.p, s.optional) == null) { nums[s.id] = null; return }
+      nums[s.id] = ++n
+    })
+    return nums
+  }
+
+  function renderForm() {
+    makers = {}
+    const nums = sectionNumbers()
+    $('#form').innerHTML = SECTIONS.map((s) => {
+      const n = s.num ? (nums[s.id] ? `<b>${String(nums[s.id]).padStart(2, '0')}</b> — page section` : 'Optional — not on the page') : 'Header'
+      const ask = s.ask ? `<details class="ask"><summary>Questions to answer</summary><ul>${s.ask.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>${s.example ? `<p class="example">${esc(s.example)}</p>` : ''}</details>` : ''
+      return `<section class="sec" id="sec-${s.id}" aria-labelledby="h-${s.id}"><header class="sec-head"><p class="sec-n">${n}</p><h2 id="h-${s.id}">${esc(s.label)}</h2><p class="sec-intro">${esc(s.intro)}</p>${ask}</header><div class="grid">${s.fields.map((f) => fieldHTML(f)).join('')}</div></section>`
+    }).join('')
+    renderDanger()
+    refresh()
+  }
+
+  /* ---------- Checks ---------- */
+  function collectIssues() {
+    const missing = [], warnings = []
+    const walk = (fields, base, section) => {
+      fields.forEach((f) => {
+        const path = base ? `${base}.${f.k}` : f.p
+        const val = getPath(state.p, path)
+        if (f.type === 'optional') { if (val != null) walk(f.fields, path, section); return }
+        if (f.type === 'object') { walk(f.fields, path, section); return }
+        if (f.type === 'list') {
+          const list = val || []
+          if (f.count && countGuide(f, list.length).st === 'warn') warnings.push({ section, label: `${f.label}: ${countGuide(f, list.length).text}`, target: `${idOf(path)}-wrap` })
+          list.forEach((_, i) => walk(f.fields, `${path}.${i}`, section))
+          return
+        }
+        if (f.type === 'strings') {
+          const n = (val || []).filter(filled).length
+          if (f.req && n === 0) missing.push({ section, label: f.label, target: (val || []).length ? idOf(`${path}.0`) : `${idOf(path)}-wrap` })
+          else if (f.count && countGuide(f, n).st === 'warn') warnings.push({ section, label: `${f.label}: ${countGuide(f, n).text}`, target: `${idOf(path)}-wrap` })
+          return
+        }
+        if (f.req && !filled(val)) missing.push({ section, label: f.label, target: idOf(path), path })
+        if (f.type === 'slug' && filled(val) && !SLUG_RE.test(val)) missing.push({ section, label: 'URL slug format', target: idOf(path), path })
+      })
+    }
+    SECTIONS.forEach((s) => walk(s.fields, '', s.label))
+    return { missing, warnings }
+  }
+
+  function renderTodo(issues) {
+    const { missing, warnings } = issues
+    const box = $('#todo')
+    if (!missing.length && !warnings.length) {
+      box.innerHTML = `<div class="todo__head"><h2>Every required field is filled</h2><span class="todo__done">Ready to mark for the site</span></div>`
+      return
+    }
+    const chip = (it, cls) => `<li class="${cls}"><a href="#${it.target}" data-jump="${it.target}">${esc(it.section)} · ${esc(it.label)}</a></li>`
+    // One chip per section: few gaps name the field, many gaps give a count and jump to the first.
+    const bySection = new Map()
+    missing.forEach((m) => { if (!bySection.has(m.section)) bySection.set(m.section, []); bySection.get(m.section).push(m) })
+    const missChips = [...bySection.entries()].map(([section, list]) => list.length === 1
+      ? chip(list[0], '')
+      : chip({ section, label: `${list.length} fields`, target: list[0].target }, '')).join('')
+    box.innerHTML = `<div class="todo__head"><h2>${missing.length ? `${missing.length} required field${missing.length === 1 ? '' : 's'} left` : 'Required fields done'}</h2><span class="mono" style="color:var(--muted)">${warnings.length ? `${warnings.length} layout tip${warnings.length === 1 ? '' : 's'}` : ''}</span></div>${missing.length ? `<ul>${missChips}</ul>` : ''}${warnings.length ? `<ul>${warnings.map((w) => chip(w, 'warn')).join('')}</ul>` : ''}`
+    document.querySelectorAll('[data-req]').forEach((el) => el.classList.remove('is-missing'))
+  }
+
+  /* ---------- Preview (same order and titles as CaseStudyPage.tsx) ---------- */
+  const t = (v, fb = 'Not written yet') => (filled(v) ? esc(v) : `<span class="pv-empty">${fb}</span>`)
+  function figHTML(f, tone) {
+    if (!f) return ''
+    const ratio = `${Math.max(1, +f.width || 16)} / ${Math.max(1, +f.height || 10)}`
+    const isUrl = /^(https?:|data:)/.test(f.src || '')
+    const inner = isUrl ? `<img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy">` : `<span>${esc(f.art || 'image')}${f.src ? `<br>${esc(f.src)}` : '<br>placeholder drawing'}</span>`
+    const cap = 'caption' in f ? `<figcaption>${t(f.caption, 'No caption yet')}</figcaption>` : ''
+    return `<figure class="pv-fig"><div class="pv-img${isUrl ? ' pv-img--photo' : ''}" data-tone="${esc(tone)}" style="aspect-ratio:${ratio}">${inner}</div>${cap}</figure>`
+  }
+  const figs = (list, tone, layout) => `<div class="pv-figs pv-figs--${layout}">${(list || []).map((f) => figHTML(f, tone)).join('') || '<p class="pv-empty">No images yet</p>'}</div>`
+  const numbered = (items) => `<ol class="pv-num">${(items || []).map((i) => `<li><h3>${t(i.title, 'Title')}</h3><p class="pv-muted">${t(i.detail)}</p></li>`).join('') || '<li><p class="pv-empty">None yet</p></li>'}</ol>`
+  const cards = (items, a, b) => `<ul class="pv-cards">${(items || []).map((i) => `<li class="pv-card"><h3>${t(i[a], 'Name')}</h3><p class="pv-muted">${t(i[b])}</p></li>`).join('')}</ul>`
+
+  function renderPreview() {
+    const p = state.p, cs = p.caseStudy, tone = p.tone
+    const secs = [
+      { id: 'overview', label: 'Overview', title: ['Overview'], body: `<p class="pv-prose pv-prose--lead">${t(cs.overview)}</p>` },
+      { id: 'problem', label: 'Problem', body: `<p class="pv-statement">${t(cs.problem.statement)}</p><p class="pv-prose">${t(cs.problem.detail)}</p>` },
+      { id: 'users', label: 'Users & context', title: ['Who it’s for'], body: `<p class="pv-prose">${t(cs.users.summary)}</p>${cards(cs.users.segments, 'name', 'context')}` },
+      { id: 'research', label: 'Research', title: ['Research approach', 'and findings'], body: `<p class="pv-prose">${t(cs.research.approach)}</p><ul class="pv-chips">${cs.research.methods.filter(filled).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${numbered(cs.research.findings)}` },
+      { id: 'challenges', label: 'Design challenges', title: ['Key design challenges'], body: numbered(cs.challenges) },
+      { id: 'flows', label: 'Flows & IA', title: ['User flows and', 'information architecture'], body: `<p class="pv-prose">${t(cs.flows.summary)}</p>${figs(cs.flows.figures, tone, 'stack')}` },
+      { id: 'exploration', label: 'Exploration', title: ['Wireframes and', 'exploration'], body: `<p class="pv-prose">${t(cs.exploration.summary)}</p>${cs.exploration.comparison ? `<div class="pv-compare"><div><p class="pv-tag">Explored</p>${figHTML(cs.exploration.comparison.before, tone)}</div><div><p class="pv-tag">Chosen direction</p>${figHTML(cs.exploration.comparison.after, tone)}</div></div><p class="pv-prose pv-muted">${t(cs.exploration.comparison.note)}</p>` : ''}${figs(cs.exploration.figures, tone, 'grid')}` },
+      { id: 'final', label: 'Final design', title: ['Final interface', 'and interactions'], dark: true, body: `<p class="pv-prose">${t(cs.finalDesign.summary)}</p>${cards(cs.finalDesign.highlights, 'title', 'detail')}${figs(cs.finalDesign.figures, tone, 'feature')}` },
+      cs.validation ? { id: 'validation', label: 'Validation', title: ['Validation and results'], body: `<p class="pv-prose">${t(cs.validation.summary)}</p>${cs.validation.outcomes.length ? `<dl class="pv-outcomes">${cs.validation.outcomes.map((o) => `<div><dt>${t(o.value, '—')}</dt><dd>${t(o.label)}<small>Source: ${t(o.source, 'missing')}</small></dd></div>`).join('')}</dl>` : ''}${cs.quote ? `<blockquote class="pv-quote">${t(cs.quote.text)}<cite>${t(cs.quote.attribution)}</cite></blockquote>` : ''}` } : { skip: 'Validation is off, so the page skips it and renumbers the sections after it.' },
+      { id: 'lessons', label: 'Lessons learned', title: ['What I learned'], body: `<ol class="pv-lessons">${cs.lessons.filter(filled).map((l) => `<li>${esc(l)}</li>`).join('') || '<li class="pv-empty">None yet</li>'}</ol>` },
+    ]
+    let n = 0
+    const sections = secs.map((s) => {
+      if (s.skip) return `<p class="pv-skip">${esc(s.skip)}${cs.quote ? ' The quote only shows inside Validation.' : ''}</p>`
+      n++
+      const cls = s.dark ? 'pv-dark' : 'pv-light'
+      return `<section class="pv-sec ${cls}"><p class="pv-eyebrow">${String(n).padStart(2, '0')} — ${esc(s.label)}</p>${s.title ? `<h2>${s.title.map(esc).join('<br>')}</h2>` : ''}${s.body}</section>`
+    }).join('')
+    const meta = [['Role', p.role], ['Timeline', cs.timeline], ['Team', cs.team], ['Platform', cs.platform], ['Tools', p.tools.filter(filled).join(', ')]]
+    $('#preview').innerHTML = `<div class="pv"><div class="pv-label"><span>Page preview</span><span>/work/${esc(p.slug || 'slug')}</span></div>
+      <header class="pv-hero pv-dark"><span class="pv-back">← All work</span><p class="pv-eyebrow">${esc(p.category)} · ${t(p.year, 'Year')}</p><h1>${t(p.title, 'Project name')}</h1><p class="pv-lead">${t(p.summary, 'One-line summary')}</p>${p.isPlaceholder ? '<p class="pv-note">Placeholder case study — sample content, not a real project</p>' : ''}
+      <dl class="pv-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${t(v, '—')}</dd></div>`).join('')}</dl>${figHTML(p.cover, tone)}</header>${sections}</div>`
+  }
+
+  /* ---------- Refresh loop ---------- */
+  let refreshTimer = 0
+  function refresh() {
+    const issues = collectIssues()
+    renderTodo(issues)
+    renderPreview()
+    const ready = $('#ready')
+    const blocked = issues.missing.length > 0
+    ready.disabled = blocked || !canWrite || !db
+    ready.checked = state.ready && !blocked
+    $('#ready-wrap').title = blocked ? 'Fill every required field first' : 'Marks this case study to go on the site'
+    renderStatus()
+  }
+  const scheduleRefresh = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 250) }
+
+  /* ---------- Status, picker, notices ---------- */
+  let statusOverride = null
+  function renderStatus() {
+    const el = $('#status')
+    if (statusOverride) { el.textContent = statusOverride.text; el.dataset.tone = statusOverride.tone; return }
+    if (state.dirty) { el.textContent = 'Unsaved changes'; el.dataset.tone = 'dirty' }
+    else if (state.savedAt) { el.textContent = `Saved ${new Date(state.savedAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`; el.dataset.tone = 'ok' }
+    else { el.textContent = 'Not saved yet'; el.dataset.tone = '' }
+    $('#btn-save').disabled = !db || !canWrite
+  }
+  function flash(text, tone, ms = 0) {
+    statusOverride = { text, tone }
+    renderStatus()
+    if (ms) setTimeout(() => { statusOverride = null; renderStatus() }, ms)
+  }
+  const sorted = () => [...entries.entries()].sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0))
+  function renderPicker() {
+    const opts = sorted().map(([id, e]) => `<option value="${esc(id)}"${id === state.orig ? ' selected' : ''}>${esc(e.project?.title || id)} · ${e.ready ? 'ready' : 'draft'}</option>`)
+    if (!state.orig) opts.unshift(`<option value="" selected>${esc(state.p.title || 'New case study')} · not saved</option>`)
+    $('#picker').innerHTML = opts.join('') || '<option value="">No case studies yet</option>'
+  }
+  function showNotice(html, tone = '') {
+    const n = $('#notice')
+    n.hidden = !html
+    n.innerHTML = html ? `<div class="notice__box" data-tone="${tone}">${html}</div>` : ''
+  }
+  function renderDanger() {
+    const d = $('#danger')
+    d.hidden = !state.orig || !canWrite || !db
+    d.innerHTML = `<p>Delete removes this case study from the builder. It comes off the site the next time the site is synced.</p><button type="button" class="btn btn--danger" id="btn-delete">Delete case study</button>`
+  }
+
+  /* ---------- Loading and switching ---------- */
+  function load(id) {
+    const e = entries.get(id)
+    state.p = Object.assign(blankProject(), clone(e?.project || {}))
+    state.p.caseStudy = Object.assign(blankProject().caseStudy, state.p.caseStudy || {})
+    if (!state.p.tools?.length) state.p.tools = ['']
+    state.orig = e ? id : null
+    state.ready = !!e?.ready
+    state.order = e?.order ?? null
+    state.savedAt = e?.updatedAt || null
+    state.dirty = false
+    state.slugTouched = true
+    statusOverride = null
+    showNotice('')
+    renderPicker()
+    renderForm()
+  }
+  function startNew() {
+    state.p = blankProject(); state.orig = null; state.ready = false; state.order = null; state.savedAt = null; state.dirty = false; state.slugTouched = false
+    statusOverride = null
+    showNotice('')
+    renderPicker()
+    renderForm()
+    $('#f-title')?.focus()
+  }
+  function guard(action, label) {
+    if (!state.dirty) return action()
+    pending = action
+    showNotice(`<p>You have unsaved changes to <strong>${esc(state.p.title || 'this case study')}</strong>. ${esc(label)} anyway?</p><button type="button" class="btn" data-pending="keep">Keep editing</button><button type="button" class="btn btn--danger" data-pending="go">Discard changes</button>`, 'warn')
+  }
+  function markDirty() { state.dirty = true; statusOverride = null; renderStatus() }
+
+  /* ---------- Saving ---------- */
+  function cleanProject(src) {
+    const p = clone(src)
+    const trimAll = (o) => {
+      for (const k in o) {
+        if (typeof o[k] === 'string') o[k] = o[k].trim()
+        else if (o[k] && typeof o[k] === 'object') trimAll(o[k])
+      }
+    }
+    trimAll(p)
+    const cs = p.caseStudy
+    p.tools = p.tools.filter(filled)
+    cs.research.methods = cs.research.methods.filter(filled)
+    cs.lessons = cs.lessons.filter(filled)
+    const fixVisual = (v) => { if (!v) return; v.width = Math.max(1, Math.round(+v.width || 1600)); v.height = Math.max(1, Math.round(+v.height || 1000)); if (!v.src) delete v.src; if ('caption' in v && !v.caption) delete v.caption }
+    fixVisual(p.cover)
+    ;[...cs.flows.figures, ...cs.exploration.figures, ...cs.finalDesign.figures].forEach(fixVisual)
+    if (cs.exploration.comparison) { fixVisual(cs.exploration.comparison.before); fixVisual(cs.exploration.comparison.after) }
+    if (!p.featured) delete p.featured
+    if (!p.isPlaceholder) delete p.isPlaceholder
+    return p
+  }
+
+  async function save() {
+    if (!db || !canWrite) return
+    const p = cleanProject(state.p)
+    if (!p.title) { flash('Give the project a name before saving.', 'error'); $('#f-title')?.focus(); return }
+    if (!p.slug) p.slug = slugify(p.title)
+    if (!SLUG_RE.test(p.slug)) { flash('The URL slug can only use lowercase letters, numbers and hyphens.', 'error'); $('#f-slug')?.focus(); return }
+    if (p.slug !== state.orig && entries.has(p.slug)) { flash(`Another case study already uses the slug “${p.slug}”. Change the slug and save again.`, 'error'); $('#f-slug')?.focus(); return }
+    const blocked = collectIssues().missing.length > 0
+    const order = state.order ?? (Math.max(0, ...[...entries.values()].map((e) => e.order ?? 0)) + 1)
+    const body = { project: p, ready: state.ready && !blocked, order, updatedAt: new Date().toISOString() }
+    flash('Saving…', '')
+    $('#btn-save').disabled = true
+    try {
+      await db.doc(`caseStudies/${p.slug}`).set(body)
+      if (state.orig && state.orig !== p.slug) await db.doc(`caseStudies/${state.orig}`).delete()
+      state.p.slug = p.slug
+      state.orig = p.slug
+      state.order = order
+      state.ready = body.ready
+      state.savedAt = body.updatedAt
+      state.dirty = false
+      statusOverride = null
+      entries.set(p.slug, body)
+      renderPicker()
+      renderDanger()
+      refresh()
+      flash(body.ready ? 'Saved · marked ready for the site' : 'Saved as a draft', 'ok', 2500)
+    } catch (e) {
+      const code = e && e.code
+      const msg = code === 'invalid_argument' ? 'You don’t have permission to save here. Ask the owner for Contributor access.'
+        : code === 'quota_exceeded' ? 'Storage is full. Delete a case study you no longer need, then save again.'
+        : 'Couldn’t save. Check your connection and press Save again.'
+      if (code === 'invalid_argument') { canWrite = false; renderDanger() }
+      flash(msg, 'error')
+    } finally { renderStatus() }
+  }
+
+  async function removeCurrent() {
+    const id = state.orig
+    if (!id || !db) return
+    try {
+      await db.doc(`caseStudies/${id}`).delete()
+      entries.delete(id)
+      state.dirty = false
+      const first = sorted()[0]
+      first ? load(first[0]) : startNew()
+      flash('Deleted', 'ok', 2500)
+    } catch { flash('Couldn’t delete. Try again.', 'error') }
+  }
+
+  /* ---------- Events ---------- */
+  const form = $('#form')
+  form.addEventListener('submit', (e) => e.preventDefault())
+  form.addEventListener('input', (e) => {
+    const el = e.target
+    const path = el.dataset.path
+    if (!path) return
+    let v = el.value
+    if (el.dataset.kind === 'number') v = el.value === '' ? '' : Number(el.value)
+    if (el.dataset.kind === 'check') v = el.checked
+    if (el.dataset.kind === 'slug') { state.slugTouched = true }
+    setPath(state.p, path, v)
+    if (path === 'title' && !state.slugTouched && !state.orig) {
+      state.p.slug = slugify(v)
+      const s = $('#f-slug')
+      if (s) s.value = state.p.slug
+    }
+    if (el.dataset.words) {
+      const g = wordGuide(el.dataset.words.split(',').map(Number), words(v))
+      const c = document.getElementById(`${el.id}-count`)
+      if (c) { c.textContent = g.text; c.dataset.state = g.st }
+    }
+    el.classList.remove('is-missing')
+    markDirty()
+    if (!state.orig) renderPicker()
+    scheduleRefresh()
+  })
+  form.addEventListener('change', (e) => {
+    const el = e.target
+    if (el.dataset.optional) {
+      const path = el.dataset.optional
+      if (el.checked) setPath(state.p, path, makers[path]())
+      else delPath(state.p, path)
+      markDirty()
+      renderForm()
+      document.getElementById(el.id)?.focus()
+      return
+    }
+    if (el.dataset.kind === 'select' || el.dataset.kind === 'check') {
+      setPath(state.p, el.dataset.path, el.dataset.kind === 'check' ? el.checked : el.value)
+      markDirty()
+      refresh()
+    }
+  })
+  form.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]')
+    const rem = e.target.closest('[data-remove]')
+    if (add) {
+      const path = add.dataset.add
+      const list = getPath(state.p, path) || []
+      list.push(makers[path]())
+      setPath(state.p, path, list)
+      markDirty()
+      renderForm()
+      const newEl = document.getElementById(idOf(`${path}.${list.length - 1}`)) || document.querySelector(`[data-path^="${path}.${list.length - 1}."]`)
+      newEl?.focus()
+    } else if (rem) {
+      const path = rem.dataset.remove
+      getPath(state.p, path).splice(+rem.dataset.index, 1)
+      markDirty()
+      renderForm()
+      document.querySelector(`[data-add="${path}"]`)?.focus()
+    }
+  })
+  $('#todo').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-jump]')
+    if (!a) return
+    e.preventDefault()
+    setView('write')
+    const el = document.getElementById(a.dataset.jump)
+    if (!el) return
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+    if (el.matches('input,textarea,select')) el.classList.add('is-missing')
+    el.focus({ preventScroll: true })
+  })
+  $('#btn-save').addEventListener('click', save)
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save() }
+  })
+  $('#ready').addEventListener('change', (e) => { state.ready = e.target.checked; markDirty() })
+  $('#btn-new').addEventListener('click', () => guard(startNew, 'Start a new case study'))
+  $('#picker').addEventListener('change', (e) => {
+    const id = e.target.value
+    if (!id) return
+    guard(() => load(id), 'Switch case study')
+    if (state.dirty) renderPicker()
+  })
+  $('#notice').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pending]')
+    if (!b) return
+    const act = pending
+    pending = null
+    showNotice('')
+    if (b.dataset.pending === 'go' && act) { state.dirty = false; act() }
+  })
+  $('#danger').addEventListener('click', (e) => {
+    if (e.target.id === 'btn-delete') {
+      const d = $('#danger')
+      d.innerHTML = `<p>Delete <strong>${esc(state.p.title || state.orig)}</strong>? This can’t be undone.</p><button type="button" class="btn" id="btn-del-cancel">Cancel</button><button type="button" class="btn btn--danger" id="btn-del-yes">Delete</button>`
+      $('#btn-del-cancel').focus()
+    } else if (e.target.id === 'btn-del-cancel') renderDanger()
+    else if (e.target.id === 'btn-del-yes') removeCurrent()
+  })
+  $('#btn-copy').addEventListener('click', () => {
+    const text = JSON.stringify(cleanProject(state.p), null, 2)
+    const fallback = () => {
+      showNotice(`<p>Copy the JSON below (select all, then copy).</p><textarea readonly rows="8" style="width:100%;font-family:var(--font-mono);font-size:12px">${esc(text)}</textarea>`)
+      $('#notice textarea').select()
+    }
+    try { navigator.clipboard.writeText(text).then(() => flash('JSON copied', 'ok', 2000), fallback) } catch { fallback() }
+  })
+  function setView(v) {
+    document.body.dataset.view = v
+    $('#tab-write').setAttribute('aria-selected', String(v === 'write'))
+    $('#tab-preview').setAttribute('aria-selected', String(v === 'preview'))
+  }
+  $('#tab-write').addEventListener('click', () => setView('write'))
+  $('#tab-preview').addEventListener('click', () => setView('preview'))
+  window.addEventListener('beforeunload', (e) => { if (state.dirty) e.preventDefault() })
+
+  /* ---------- Boot ---------- */
+  setView('write')
+  renderPicker()
+  renderForm()
+  flash('Loading saved case studies…', '')
+
+  const use = (name) => (window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null))
+  ;(async () => {
+    const [store, user] = await Promise.all([use('db'), use('user')])
+    if (user) {
+      try { if ((await user.can('data.write')) === false) canWrite = false } catch {}
+    }
+    if (!store) {
+      statusOverride = null
+      showNotice('<p>Saving isn’t available in this view, so nothing you type here is kept. Use <strong>Copy JSON</strong> to keep your work, or open the builder from its claude.ai link while signed in.</p>', 'warn')
+      refresh()
+      return
+    }
+    db = store
+    if (!canWrite) showNotice('<p>You can read these case studies but not change them. Ask the owner for Contributor access to edit.</p>')
+    db.collection('caseStudies').onSnapshot((snap) => {
+      entries = new Map(snap.docs.map((d) => [d.id, d.data()]))
+      if (!loadedOnce) {
+        loadedOnce = true
+        statusOverride = null
+        const first = sorted()[0]
+        if (first && !state.dirty) load(first[0])
+        else { renderPicker(); refresh() }
+        return
+      }
+      const cur = state.orig && entries.get(state.orig)
+      if (cur && !state.dirty && cur.updatedAt !== state.savedAt) load(state.orig)
+      else renderPicker()
+    }, () => flash('Lost the connection to saved case studies. Reload the page.', 'error'))
+  })()
+})()
+</script>
