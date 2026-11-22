@@ -65,7 +65,7 @@ export interface GalleryScene {
   /** Index of the frame under a point (NDC), or -1. */
   pick(x: number, y: number): number
   setHover(index: number): void
-  /** Turn to face a frame, then push in until its artwork fills the view. */
+  /** Walk to a frame while turning to face it, then push in until its artwork fills the view. */
   open(index: number): Promise<void>
   /** Jump straight to the pushed-in view of a frame (coming back from a case study). */
   showZoomed(index: number): void
@@ -470,8 +470,35 @@ export function createGalleryScene(canvas: HTMLCanvasElement, items: GalleryItem
     },
     async open(index) {
       hover = -1
-      await fly(facePose(index, 0.62, false), 1.15, 'power2.inOut')
-      await fly(facePose(index, 0.94, true), 0.75, 'power3.in')
+      flight?.kill()
+      mode = 'fly'
+      const from = walk
+      const station = layout.stations[index]
+      const face = facePose(index, 0.62, false)
+      const along: Pose = { pos: new Vector3(), look: new Vector3() }
+      const p = { t: 0 }
+      // One move: walk along the hall to the frame while turning to face it.
+      // Following the hall (not a straight line) keeps the camera clear of the walls.
+      await new Promise<void>((resolve) => {
+        flight = gsap.to(p, {
+          t: 1,
+          duration: 0.6 + Math.min(0.35, Math.abs(station - from) * 1.5),
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            walkPose(from + (station - from) * Math.min(1, p.t * 1.3), along)
+            const s = Math.min(1, Math.max(0, (p.t - 0.1) / 0.9))
+            const turn = s * s * (3 - 2 * s)
+            pose.pos.lerpVectors(along.pos, face.pos, turn)
+            pose.look.lerpVectors(along.look, face.look, turn)
+          },
+          onComplete: () => {
+            flight = null
+            walk = target = station
+            resolve()
+          },
+        })
+      })
+      await fly(facePose(index, 0.94, true), 0.42, 'power2.in')
     },
     showZoomed(index) {
       flight?.kill()
@@ -483,9 +510,9 @@ export function createGalleryScene(canvas: HTMLCanvasElement, items: GalleryItem
       renderer.render(scene, camera)
     },
     async close(index) {
-      await fly(facePose(index, 0.62, false), 0.7, 'power2.out')
+      await fly(facePose(index, 0.62, false), 0.45, 'power2.out')
       walk = target
-      await fly(walkPose(walk, { pos: new Vector3(), look: new Vector3() }), 1.1, 'power2.inOut')
+      await fly(walkPose(walk, { pos: new Vector3(), look: new Vector3() }), 0.75, 'power2.inOut')
       mode = 'walk'
     },
     screenRect(index) {

@@ -11,7 +11,6 @@ import './work-gallery.css'
 
 const layout = hallLayout(projects.length)
 const pad = (n: number) => String(n).padStart(2, '0')
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Scroll position at which a project's frame is the current one. */
 function stationTop(section: HTMLElement, index: number) {
@@ -173,17 +172,17 @@ export function WorkGallery({ onFail }: { onFail: () => void }) {
     })
   }, [ready])
 
-  /** Walk to a project's frame by scrolling there. Resolves when the camera arrives. */
-  const walkTo = useCallback(async (index: number) => {
-    const section = sectionRef.current
-    const scene = sceneRef.current
-    if (!section || !scene) return
-    const station = layout.stations[index]
-    if (Math.abs(scene.walked() - station) < 0.02) return
-    window.scrollTo({ top: stationTop(section, index), behavior: 'smooth' })
-    const started = performance.now()
-    while (Math.abs(scene.walked() - station) > 0.012 && performance.now() - started < 2600) await sleep(40)
-  }, [])
+  // The case study code loads while the visitor looks around, so the zoom lands on a ready page.
+  useEffect(() => {
+    if (!ready) return
+    const preload = () => void import('../pages/CaseStudyPage')
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(preload, 1500)
+    return () => window.clearTimeout(id)
+  }, [ready])
 
   const open = useCallback(
     async (index: number) => {
@@ -194,8 +193,6 @@ export function WorkGallery({ onFail }: { onFail: () => void }) {
       setBusy(true)
       setHover(-1)
       try {
-        // A frame further along the curve is walked to first, so the camera never cuts through a wall.
-        await walkTo(index)
         document.documentElement.style.overflow = 'hidden'
         await scene.open(index)
         galleryTransition.open(slug, scene.screenRect(index))
@@ -206,7 +203,7 @@ export function WorkGallery({ onFail }: { onFail: () => void }) {
         document.documentElement.style.removeProperty('overflow')
       }
     },
-    [navigate, walkTo],
+    [navigate],
   )
 
   /* Pointer: hover lifts a frame and brightens its light; a click opens it. */
