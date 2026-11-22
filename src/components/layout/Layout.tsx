@@ -3,6 +3,7 @@ import { Outlet } from 'react-router'
 import { Navigation } from './Navigation'
 import { Footer } from './Footer'
 import { ScrollManager } from './ScrollManager'
+import { GalleryTransition } from '../gallery/GalleryTransition'
 
 export function Layout() {
   return (
@@ -18,6 +19,7 @@ export function Layout() {
         </Suspense>
       </main>
       <Footer />
+      <GalleryTransition />
     </>
   )
 }
