@@ -1,0 +1,254 @@
+/*
+ * Selected work as a gallery hallway. The section is tall so scrolling
+ * through it walks the camera; the stage stays pinned while that happens.
+ * The background matches the hall's haze so the canvas fades in seamlessly.
+ */
+.work-gallery {
+  --hall: #dfe3e7;
+  --walk: 0;
+  --glass: rgb(247 246 242 / 0.8);
+  position: relative;
+  height: calc(100svh + (var(--frames) - 0.1) * var(--per-frame) * 100svh);
+  background: var(--hall);
+}
+
+.work-gallery__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.work-gallery__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.work-gallery__canvas.is-pointing {
+  cursor: pointer;
+}
+
+/* Covers the canvas until the hall is built, then lifts like the lights coming up. */
+.work-gallery__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--hall);
+  pointer-events: none;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.work-gallery.is-ready .work-gallery__veil {
+  opacity: 0;
+}
+
+/* ---------- Intro (fades as you start walking) ---------- */
+
+/* A soft wash of the hall's light behind the intro, so the type reads over the concrete. */
+.work-gallery__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgb(223 227 231 / 0.92) 0%, rgb(223 227 231 / 0.6) 30%, transparent 55%);
+  opacity: max(0, 1 - var(--walk) * 16);
+}
+
+.work-gallery__intro {
+  position: absolute;
+  top: calc(var(--nav-height) + clamp(1.5rem, 4vw, 3rem));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  pointer-events: none;
+  opacity: max(0, 1 - var(--walk) * 16);
+  transform: translateY(calc(var(--walk) * -400px));
+  z-index: 2;
+}
+
+.work-gallery__title {
+  margin-top: var(--space-4);
+  font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4.75rem);
+  max-width: 12ch;
+}
+
+.work-gallery__hint {
+  margin-top: var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+/* ---------- HUD: the project in front of you, and the index ---------- */
+
+.work-gallery__hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(1rem, 3vw, 2rem);
+  margin-inline: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity var(--dur-ui) var(--ease-standard);
+}
+
+.work-gallery__now,
+.work-gallery__index {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgb(36 39 35 / 0.08);
+  border-radius: var(--radius-md);
+}
+
+.work-gallery__now {
+  max-width: 26rem;
+  padding: var(--space-4) var(--space-6);
+}
+
+.work-gallery__now-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.work-gallery__now-meta span {
+  color: var(--color-accent-text);
+}
+
+.work-gallery__now-title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-snug);
+}
+
+.work-gallery__now-summary {
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.work-gallery__index {
+  padding: var(--space-2);
+  pointer-events: auto;
+}
+
+.work-gallery__index ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.work-gallery__link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--text-small);
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.work-gallery__link .mono {
+  font-size: var(--text-mono);
+}
+
+.work-gallery__link:hover,
+.work-gallery__link[aria-current='true'] {
+  color: var(--color-text);
+  background: rgb(36 39 35 / 0.06);
+}
+
+.work-gallery__link[aria-current='true'] .mono {
+  color: var(--color-accent-text);
+}
+
+.work-gallery__link-icon {
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-standard);
+}
+
+.work-gallery__link:hover .work-gallery__link-icon,
+.work-gallery__link:focus-visible .work-gallery__link-icon {
+  opacity: 1;
+}
+
+/* While the camera flies, the hall has the screen to itself. */
+.work-gallery.is-busy .work-gallery__hud,
+.work-gallery.is-busy .work-gallery__intro {
+  opacity: 0;
+}
+
+.work-gallery.is-busy .work-gallery__canvas {
+  pointer-events: none;
+}
+
+/* Rendered only so the hall can copy the artwork. */
+.work-gallery__sources {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .work-gallery__hud {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .work-gallery__now {
+    max-width: none;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .work-gallery__now-summary {
+    display: none;
+  }
+
+  .work-gallery__index ol {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .work-gallery__link {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0;
+  }
+
+  .work-gallery__link-title,
+  .work-gallery__link-icon {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

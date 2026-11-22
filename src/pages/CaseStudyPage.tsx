@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { getNextProject, getProject } from '../data/projects'
@@ -8,6 +8,7 @@ import { Media } from '../components/ui/Media'
 import { LineReveal, Reveal, ScrollProgress } from '../components/motion'
 import { CaseSection, Comparison, Gallery, NumberedList, ProjectMeta, Quote } from '../components/case-study/blocks'
 import NotFoundPage from './NotFoundPage'
+import { galleryReturn, galleryTransition, toRect } from '../components/gallery/transition'
 import '../components/case-study/case-study.css'
 
 interface SectionDef {
@@ -179,9 +180,27 @@ function buildSections(p: Project): SectionDef[] {
   return sections.filter((s): s is SectionDef => Boolean(s))
 }
 
+/**
+ * Hands this page's cover to the gallery transition, so going back to the work
+ * section zooms out of the same frame. Only when the cover is on screen.
+ */
+function carryCoverBack(slug: string) {
+  const media = document.querySelector(`[data-gallery-target="${slug}"] .case-hero__media`)
+  if (!media) return
+  const r = media.getBoundingClientRect()
+  if (r.bottom <= 0 || r.top >= window.innerHeight) return
+  galleryTransition.returnFrom(slug, toRect(r))
+}
+
 export default function CaseStudyPage() {
   const { slug } = useParams()
   const project = getProject(slug)
+
+  // Remembered so the work section can put the visitor back in front of this project.
+  useEffect(() => {
+    if (project) galleryReturn.setLastViewed(project.slug)
+  }, [project])
+
   if (!project) return <NotFoundPage />
 
   const cs = project.caseStudy
@@ -198,7 +217,7 @@ export default function CaseStudyPage() {
 
       <header className="case-hero theme-dark" data-theme="dark" id="case-top">
         <div className="container">
-          <Link to="/#work" className="case-hero__back">
+          <Link to="/#work" className="case-hero__back" onClick={() => carryCoverBack(project.slug)}>
             <ArrowLeft size={16} aria-hidden /> All work
           </Link>
           <p className="eyebrow case-hero__eyebrow">
@@ -223,7 +242,7 @@ export default function CaseStudyPage() {
             />
           </Reveal>
         </div>
-        <div className="container case-hero__cover">
+        <div className="container case-hero__cover" data-gallery-target={project.slug}>
           <Media visual={project.cover} tone={project.tone} priority sizes="(min-width: 1440px) 1392px, 100vw" className="case-hero__media" />
         </div>
       </header>

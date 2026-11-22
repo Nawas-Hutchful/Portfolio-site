@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigationType } from 'react-router'
 import { AnimatePresence, m } from 'motion/react'
 import { projects, projectCategories } from '../data/projects'
 import type { Project } from '../data/types'
 import { ProjectCard, type CardSize } from '../components/projects/ProjectCard'
 import { LineReveal, Reveal, ScrollTrigger } from '../components/motion'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { useWebGL } from '../hooks/useWebGL'
+import { galleryReturn } from '../components/gallery/transition'
+import { WorkGallery } from './WorkGallery'
 import './selected-work.css'
 
 type Filter = (typeof projectCategories)[number]
@@ -39,9 +43,33 @@ function layout(list: Project[]): { project: Project; size: CardSize; align: 'le
   return out
 }
 
+/**
+ * The gallery hallway where it can run (WebGL, motion allowed); the card grid
+ * otherwise, or if the hallway fails to build.
+ */
 export function SelectedWork() {
+  const reduce = useReducedMotion()
+  const webgl = useWebGL()
+  const [failed, setFailed] = useState(false)
+  if (webgl && !reduce && !failed) return <WorkGallery onFail={() => setFailed(true)} />
+  return <WorkGrid />
+}
+
+function WorkGrid() {
   const [filter, setFilter] = useState<Filter>('All')
   const reduce = useReducedMotion()
+  const { hash } = useLocation()
+  const navigationType = useNavigationType()
+
+  // Coming back from a case study lands on the work section.
+  useLayoutEffect(() => {
+    if (!galleryReturn.claim(hash, navigationType)) return
+    document.getElementById('work')?.scrollIntoView({ block: 'start' })
+    // Held for a couple of frames so ScrollManager doesn't scroll away first.
+    requestAnimationFrame(() => requestAnimationFrame(() => galleryReturn.release()))
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const visible = useMemo(() => layout(filter === 'All' ? projects : projects.filter((p) => p.category === filter)), [filter])
   const numberOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1

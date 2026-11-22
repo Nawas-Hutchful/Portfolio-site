@@ -1,0 +1,26 @@
+/* Above everything, including the navigation, while a project zooms in or out. */
+.gallery-transition {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-overlay) + 10);
+}
+
+.gallery-transition__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-900);
+  opacity: 0;
+}
+
+.gallery-transition__image {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+  will-change: left, top, width, height;
+}
+
+/* The case study's cover stays hidden until the carried image has landed on it. */
+[data-gallery-landing] {
+  visibility: hidden;
+}

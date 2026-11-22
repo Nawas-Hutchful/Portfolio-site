@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFinePointer, useReducedMotion } from '../../hooks/useReducedMotion'
+import { useWebGL } from '../../hooks/useWebGL'
 import { gsap } from '../motion/gsap'
 import type { RingScene } from './ringScene'
 import './hero-ring.css'
@@ -16,15 +17,6 @@ interface HeroRingProps {
   className?: string
 }
 
-function canUseWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
-
 /**
  * Decorative 3D rings. three.js is loaded after first paint so it never
  * delays the headline; without WebGL a CSS ring is shown instead.
@@ -35,7 +27,7 @@ export function HeroRing({ variant = 'intro', onReady, className = '' }: HeroRin
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<RingScene | null>(null)
   const readyRef = useRef(onReady)
-  const [webgl] = useState(canUseWebGL)
+  const webgl = useWebGL()
   const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(webgl ? 'loading' : 'fallback')
   // The outro scene is only built when it comes near the viewport.
   const [armed, setArmed] = useState(!outro)
