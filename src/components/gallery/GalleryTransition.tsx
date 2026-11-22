@@ -48,23 +48,23 @@ export function GalleryTransition() {
     if (phase === 'opening') {
       // The image sits exactly where the frame's artwork is; the page darkens behind it.
       place(image, rect)
-      backdrop.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out', fill: 'forwards' })
+      backdrop.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out', fill: 'forwards' })
       let target: HTMLElement | null = null
       let settle = 0
       const wait = () => {
         if (cancelled) return
         target ??= findTarget(slug)
         if (target) target.setAttribute('data-gallery-landing', '')
-        // A couple of frames after it appears, the new page has scrolled to its top and laid out.
-        if (!target || settle++ < 2) {
+        // A frame after it appears, the new page has scrolled to its top and laid out.
+        if (!target || settle++ < 1) {
           raf = requestAnimationFrame(wait)
           return
         }
         window.clearTimeout(timer)
         const to = toRect(target.getBoundingClientRect())
         const landed = target
-        const move = image.animate([frame(rect, 0), frame(to, 14)], { duration: 950, easing: EASE, fill: 'forwards' })
-        backdrop.animate({ opacity: [1, 0] }, { duration: 650, delay: 250, easing: 'ease-in-out', fill: 'forwards' })
+        const move = image.animate([frame(rect, 0), frame(to, 14)], { duration: 700, easing: EASE, fill: 'forwards' })
+        backdrop.animate({ opacity: [1, 0] }, { duration: 480, delay: 120, easing: 'ease-in-out', fill: 'forwards' })
         move.finished.then(() => {
           landed.removeAttribute('data-gallery-landing')
           if (!cancelled) galleryTransition.finish()
@@ -82,8 +82,8 @@ export function GalleryTransition() {
 
     if (phase === 'returning' && landing) {
       window.clearTimeout(timer)
-      const move = image.animate([frame(rect, 14), frame(landing, 0)], { duration: 850, easing: EASE, fill: 'forwards' })
-      backdrop.animate({ opacity: [1, 0] }, { duration: 700, easing: 'ease-in-out', fill: 'forwards' })
+      const move = image.animate([frame(rect, 14), frame(landing, 0)], { duration: 650, easing: EASE, fill: 'forwards' })
+      backdrop.animate({ opacity: [1, 0] }, { duration: 520, easing: 'ease-in-out', fill: 'forwards' })
       move.finished.then(() => {
         if (cancelled) return
         // Hand over to the canvas underneath, which shows the same picture.
