@@ -1,5 +1,178 @@
 [
   {
+    "caseStudy": {
+      "challenges": [
+        {
+          "detail": "The trade-off: Employees needed access to numerous internal services, but displaying everything at once risked creating an overwhelming experience.\n\nResearch finding: Users struggled to locate frequently used tools because services were scattered across multiple systems. However, simply moving all services into one dashboard could create information overload.\n\nDesign response: Prioritized high-frequency services such as Leave Management and ClockIt while organizing less frequently used services into clear categories and navigation structures.",
+          "title": "Comprehensive Access vs. Simplicity"
+        },
+        {
+          "detail": "The trade-off: New and infrequent users needed help discovering available services, while regular users wanted the fastest possible route to complete tasks.\n\nResearch finding: Employees often relied on colleagues to find the correct service, while experienced users complained about too many clicks for routine actions.\n\nDesign response: Combined a searchable service directory with quick-access shortcuts for commonly used actions like leave applications and time logging.",
+          "title": "Discoverability vs. Efficiency"
+        },
+        {
+          "detail": "The trade-off: Employees and managers interacted with the same platform but had fundamentally different priorities and workflows.\n\nResearch finding: Employees primarily wanted to perform tasks, while managers needed visibility, oversight, and approval capabilities.\n\nDesign response: Created role-based experiences that surfaced relevant tools and information depending on the user's responsibility within the organization.",
+          "title": "Employee Needs vs. Manager Needs"
+        },
+        {
+          "detail": "The trade-off: Users wanted visibility into leave balances, approval statuses, and logged hours, but presenting too much information on the homepage could distract from primary tasks.\n\nResearch finding: Employees frequently checked leave status and work-hour records but were primarily visiting to complete specific actions.\n\nDesign response: Highlighted the most relevant status information through summaries and cards while keeping detailed information accessible on demand.",
+          "title": "Information Visibility vs. Cognitive Load"
+        },
+        {
+          "detail": "The trade-off: Users expected a consistent dashboard experience, but each integrated service had its own workflows, terminology, and constraints.\n\nResearch finding: Context switching between systems increased confusion and slowed task completion.\n\nDesign response: Standardized navigation and visual patterns across the dashboard while preserving the unique functionality required by each connected service.",
+          "title": "Consistency Across Services vs. Service-Specific Requirements"
+        }
+      ],
+      "exploration": {
+        "comparison": {
+          "after": {
+            "alt": "Banner dashboard",
+            "art": "web",
+            "caption": "Concept B: Banner approach",
+            "height": 1707,
+            "src": "/work/dashboard/after.jpg",
+            "width": 2400
+          },
+          "before": {
+            "alt": "Dark blue notice board",
+            "art": "wireframe",
+            "caption": "Concept A: Dark blue notice board",
+            "height": 2125,
+            "src": "/work/dashboard/before.jpg",
+            "width": 2400
+          },
+          "note": "its appealing, welcoming and very easy to use by the users and its appealing"
+        },
+        "figures": [
+          {
+            "alt": "Widget based",
+            "art": "wireframe",
+            "caption": "Option C: Widget based",
+            "height": 1350,
+            "src": "/work/dashboard/exploration-1.jpg",
+            "width": 2400
+          }
+        ],
+        "summary": "To ensure the solution was grounded in user needs, I developed three alternative design concepts and facilitated usability testing sessions with target users. Feedback from these evaluations revealed strengths and weaknesses across each concept, enabling me to make evidence-based design decisions and refine the final experience."
+      },
+      "finalDesign": {
+        "figures": [
+          {
+            "alt": "Dashboard",
+            "art": "mobile",
+            "caption": "Dashboard overview",
+            "height": 1350,
+            "src": "/work/dashboard/final-1.jpg",
+            "width": 2400
+          },
+          {
+            "alt": "Darkmode",
+            "art": "mobile",
+            "caption": "Dashboard Dark mode",
+            "height": 1707,
+            "src": "/work/dashboard/final-2.jpg",
+            "width": 2400
+          }
+        ],
+        "highlights": [
+          {
+            "detail": "Users have the flexibility to adjust the font size to suite their preference",
+            "title": "Text size adjustment"
+          },
+          {
+            "detail": "Users can actually select what they want to see on their dashboard and hide the ones they don't want to see.",
+            "title": "Widgets"
+          }
+        ],
+        "summary": "User testing revealed that this design direction was the most intuitive and engaging. Participants were able to easily find and complete key tasks such as clocking in and managing leave requests, while the clean and approachable interface made the experience feel welcoming and effortless."
+      },
+      "flows": {
+        "figures": [
+          {
+            "alt": "Information architecture and user flows",
+            "art": "flow",
+            "caption": "Information architecture and user flows",
+            "height": 3379,
+            "src": "/work/dashboard/flows-1.png",
+            "width": 2400
+          }
+        ],
+        "summary": "I structured the ARMS Dashboard around task frequency, prioritizing the actions employees perform most often, such as clocking in, managing leave, and accessing internal applications. The most important user journey was the daily clock-in flow, which was optimized to take approximately 4–5 steps from landing on the dashboard to successfully starting work. This ensured that the highest-value and highest-frequency task could be completed quickly with minimal cognitive effort."
+      },
+      "lessons": [
+        "This project reinforced the value of research-driven design, continuous user validation, and prioritizing high-frequency tasks. By testing assumptions early and focusing on the needs of both employees and managers, I was able to create a solution that balanced usability, flexibility, and business goals while delivering a seamless and engaging user experience."
+      ],
+      "overview": "ARMS Dashboard serves as the central hub for accessing internal services across the organization. By consolidating multiple systems, applications, and employee resources into a unified experience, the platform simplifies complex workflows and increases operational efficiency. The solution was designed with a strong focus on usability, helping employees seamlessly interact with business-critical services while reducing friction, improving service adoption, and fostering a more productive workplace environment.\nI worked on the whole design",
+      "platform": "Web",
+      "problem": {
+        "detail": "The fragmented nature of internal systems was slowing employees down and creating unnecessary friction in everyday workflows. A centralized solution was needed to improve service discoverability, reduce time spent navigating multiple platforms, and enable employees to complete tasks more efficiently. Ultimately, this would enhance productivity, simplify operations, and deliver a better overall employee experience.",
+        "statement": "Employees had to navigate multiple disconnected systems to access internal services, resulting in fragmented workflows, low service discoverability, and reduced productivity."
+      },
+      "research": {
+        "approach": "Before designing ARMS Dashboard, I conducted research to understand how employees interacted with internal services and identify pain points in their existing workflows.",
+        "findings": [
+          {
+            "detail": "Internal tools were distributed across multiple platforms, requiring users to remember different links and navigation paths.",
+            "title": "Employees struggled to locate critical services quickly."
+          },
+          {
+            "detail": "Employees frequently switched between systems to perform simple actions such as submitting leave requests or recording work hours in ClockIt.",
+            "title": "Routine tasks took longer than necessary."
+          },
+          {
+            "detail": "Reviewing leave requests, attendance records, and team availability required accessing multiple applications.",
+            "title": "Managers lacked a unified view of employee activities."
+          },
+          {
+            "detail": "Some employees were unaware of available services or relied on colleagues for guidance, increasing dependency and support requests.",
+            "title": "Low service visibility reduced adoption."
+          }
+        ],
+        "methods": [
+          "Stakeholder interviews",
+          "User Interviews",
+          "Workflow Analysis",
+          "Usability Reviews"
+        ]
+      },
+      "team": "1 designer, 3 engineers, 1 PM",
+      "timeline": "Not specified",
+      "users": {
+        "segments": [
+          {
+            "context": "Key Activities:\nApply for leave, track leave balances, log work hours via ClockIt, access internal services\n\nPrimary Goal:\nComplete routine work-related tasks quickly and efficiently",
+            "name": "Employees"
+          },
+          {
+            "context": "Key Activities:\nApprove leave requests, monitor attendance, review ClockIt records, oversee team availability\n\nPrimary Goal:\nManage workforce operations and make informed decisions",
+            "name": "Managers & Team Leads"
+          }
+        ],
+        "summary": "Two groups shaped the design: the employee and the supervisors"
+      }
+    },
+    "category": "Web",
+    "cover": {
+      "alt": "Dashboard Thumbnail",
+      "art": "web",
+      "height": 1350,
+      "src": "/work/dashboard/cover.jpg",
+      "width": 2400
+    },
+    "featured": true,
+    "role": "Lead UX Designer",
+    "slug": "dashboard",
+    "summary": "ARMS Dashboard is an enterprise service portal that acts as the single point of access for internal applications and organizational services. The platform was designed to eliminate fragmented user journeys by bringing critical tools into one intuitive interface, enabling employees to quickly find, access, and manage the resources they need. This centralized approach improves productivity, reduces time spent navigating disparate systems, and supports a more connected digital workplace.",
+    "title": "ARMS Dashboard",
+    "tone": "lime",
+    "tools": [
+      "Figma",
+      "Claude Design",
+      "FigJam"
+    ],
+    "year": "2026"
+  },
+  {
     "slug": "fieldnote",
     "title": "Fieldnote",
     "summary": "An offline-first mobile app that helps community health workers record household visits in low-connectivity areas.",
