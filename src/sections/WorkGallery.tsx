@@ -90,20 +90,52 @@ export function WorkGallery({ onFail }: { onFail: () => void }) {
       setReady(true)
     }
 
-    build().catch(() => {
-      if (cancelled) return
-      galleryReturn.release()
-      galleryTransition.finish()
-      failRef.current()
-    })
+    let started = false
+    const start = () => {
+      if (started || cancelled) return
+      started = true
+      build().catch(() => {
+        if (cancelled) return
+        galleryReturn.release()
+        galleryTransition.finish()
+        failRef.current()
+      })
+    }
+
+    // Building the hall is heavy (covers, three.js, lighting), so it stays out of the
+    // page's first load: it starts once the page has loaded and the hero has finished
+    // its entrance, or as the visitor nears the hall, whichever comes first. Arriving
+    // straight at the hall (back from a case study, or a #work link) builds it at once.
+    let idle = 0
+    let timer = 0
+    let io: IntersectionObserver | null = null
+    const whenQuiet = () => {
+      timer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(start, { timeout: 2000 })
+        else start()
+      }, 2500)
+    }
+    if (returningRef.current || hash === '#work') start()
+    else {
+      io = new IntersectionObserver(([entry]) => entry.isIntersecting && start(), { rootMargin: '150% 0px' })
+      if (sectionRef.current) io.observe(sectionRef.current)
+      if (document.readyState === 'complete') whenQuiet()
+      else window.addEventListener('load', whenQuiet, { once: true })
+    }
 
     return () => {
       cancelled = true
+      io?.disconnect()
+      window.removeEventListener('load', whenQuiet)
+      window.clearTimeout(timer)
+      if (idle) window.cancelIdleCallback(idle)
       sceneRef.current?.dispose()
       sceneRef.current = null
       document.documentElement.style.removeProperty('overflow')
       galleryReturn.release()
     }
+    // Built once per visit to the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Scroll walks the hall.

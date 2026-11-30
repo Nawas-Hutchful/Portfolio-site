@@ -37,10 +37,35 @@ function seo(siteUrl: string | undefined): Plugin {
   }
 }
 
+/**
+ * Preloads the Latin cuts of the two fonts the first screen is set in. Without
+ * this the browser only finds them after the JavaScript has run and the page has
+ * rendered, so the headline waited on them. Other subsets load only when needed.
+ */
+function preloadFonts(): Plugin {
+  const FIRST_SCREEN = /^assets\/(space-grotesk|inter)-latin-wght-normal-[\w-]+\.woff2$/
+  return {
+    name: 'portfolio-preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        return Object.keys(ctx.bundle ?? {})
+          .filter((file) => FIRST_SCREEN.test(file))
+          .map((file) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head' as const,
+          }))
+      },
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), seo(env.VITE_SITE_URL)],
+    plugins: [react(), seo(env.VITE_SITE_URL), preloadFonts()],
     build: {
       // three.js (the hero rings) is a ~540 kB lazy chunk loaded after first paint.
       chunkSizeWarningLimit: 600,
