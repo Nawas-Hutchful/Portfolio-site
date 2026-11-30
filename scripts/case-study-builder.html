@@ -166,6 +166,17 @@ input[data-kind="slug"] { font-family: var(--font-mono); font-size: 13px; }
 
 fieldset.obj { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; margin: 0; min-width: 0; }
 fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
+.up { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.up-thumb { width: 160px; max-width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); display: block; }
+.up-thumb--empty { display: grid; place-items: center; text-align: center; padding: 8px; font-size: 12px; color: var(--muted); border-style: dashed; overflow-wrap: anywhere; }
+.up-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; }
+.up-btn { position: relative; display: inline-flex; align-items: center; }
+.up-btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.up-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.up-file:disabled { cursor: progress; }
+.up-status { font-size: 13px; color: var(--muted); }
+.up-path summary { cursor: pointer; font-size: 13px; color: var(--muted); width: fit-content; }
+.up-path input { margin-top: 8px; font-family: var(--font-mono); font-size: 13px; }
 .opt { display: grid; gap: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; }
 .opt[data-on="true"] { border-style: solid; }
 
@@ -305,7 +316,7 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
   const FIG = [
     { k: 'caption', label: 'Caption', type: 'text', req: true, wide: true, ph: 'Short label shown under the image' },
     { k: 'alt', label: 'Alt text', type: 'text', req: true, wide: true, ph: 'What the image shows, for screen readers' },
-    { k: 'src', label: 'Image file', type: 'text', wide: true, ph: '/work/my-project/flow.png', hint: 'Put the file in public/work/&lt;slug&gt;/ in the site repo. Leave empty to show a drawn placeholder.' },
+    { k: 'src', label: 'Image', type: 'image', wide: true, hint: 'PNG, JPG, WebP, GIF or SVG, up to 20 MB. Width and height fill in from the image. With no image, a drawn placeholder is shown.' },
     { k: 'width', label: 'Width (px)', type: 'number', req: true },
     { k: 'height', label: 'Height (px)', type: 'number', req: true },
     { k: 'art', label: 'Placeholder drawing', type: 'select', options: ARTS, wide: true },
@@ -471,12 +482,25 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
   const words = (s) => (String(s || '').trim().match(/\S+/g) || []).length
   const filled = (v) => String(v ?? '').trim() !== ''
   const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+  // Uploaded images are kept with this builder and referenced as /_blob/<id>.
+  const isUpload = (s) => /^\/_blob\/[0-9a-f]{32}$/.test(String(s || ''))
+  const shownSrc = (s) => (isUpload(s) || /^(https:|data:image\/)/.test(String(s || '')) ? s : null)
+  const imageSize = (file) => new Promise((done) => {
+    let url
+    try { url = URL.createObjectURL(file) } catch { done(null); return }
+    const img = new Image()
+    const finish = (v) => { URL.revokeObjectURL(url); done(v) }
+    img.onload = () => finish(img.naturalWidth && img.naturalHeight ? { w: img.naturalWidth, h: img.naturalHeight } : null)
+    img.onerror = () => finish(null)
+    img.src = url
+  })
   const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
   /* ---------- State ---------- */
   const state = { p: blankProject(), orig: null, ready: false, order: null, dirty: false, savedAt: null, slugTouched: false }
   let entries = new Map()
   let db = null
+  let assets = null
   let canWrite = true
   let loadedOnce = false
   let makers = {}
@@ -517,6 +541,19 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
       case 'textarea': {
         const g = f.words ? wordGuide(f.words, words(val)) : (f.guide ? { text: f.guide } : null)
         return `<div class="field${wide}">${labRow(id, f, g)}<textarea id="${id}" rows="${f.rows || 3}" data-path="${path}" data-kind="textarea"${req}${f.words ? ` data-words="${f.words.join(',')}"` : ''} placeholder="${esc(f.ph || '')}">${esc(val ?? '')}</textarea>${hint}</div>`
+      }
+      case 'image': {
+        const has = filled(val)
+        const shown = shownSrc(val)
+        const thumb = shown
+          ? `<img class="up-thumb" src="${esc(shown)}" alt="">`
+          : `<span class="up-thumb up-thumb--empty">${has ? `In the site repo:<br>${esc(val)}` : 'No image yet'}</span>`
+        const up = assets
+          ? `<label class="btn up-btn">${has ? 'Replace image' : 'Upload image'}<input type="file" class="up-file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-upload="${path}"></label>`
+          : ''
+        const rm = has ? `<button type="button" class="link-btn" data-clear="${path}">Remove image</button>` : ''
+        const repoPath = has && !isUpload(val) ? val : ''
+        return `<div class="field${wide}"><div class="lab-row"><span class="lab">${esc(f.label)}</span></div><div class="up">${thumb}<div class="up-actions">${up}${rm}<span class="up-status" id="${id}-status" role="status" aria-live="polite"></span></div></div><details class="up-path"${repoPath ? ' open' : ''}><summary>Or use a file already in the site repo</summary><input type="text" id="${id}" data-path="${path}" data-kind="text" value="${esc(repoPath)}" placeholder="/work/my-project/cover.png" aria-label="Path to an image in the site repo"></details>${hint}</div>`
       }
       case 'select':
         return `<div class="field${wide}">${labRow(id, f)}<select id="${id}" data-path="${path}" data-kind="select">${f.options.map((o) => `<option value="${o}"${o === val ? ' selected' : ''}>${o[0].toUpperCase() + o.slice(1)}</option>`).join('')}</select>${hint}</div>`
@@ -630,7 +667,7 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
   function figHTML(f, tone) {
     if (!f) return ''
     const ratio = `${Math.max(1, +f.width || 16)} / ${Math.max(1, +f.height || 10)}`
-    const isUrl = /^(https?:|data:)/.test(f.src || '')
+    const isUrl = !!shownSrc(f.src)
     const inner = isUrl ? `<img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy">` : `<span>${esc(f.art || 'image')}${f.src ? `<br>${esc(f.src)}` : '<br>placeholder drawing'}</span>`
     const cap = 'caption' in f ? `<figcaption>${t(f.caption, 'No caption yet')}</figcaption>` : ''
     return `<figure class="pv-fig"><div class="pv-img${isUrl ? ' pv-img--photo' : ''}" data-tone="${esc(tone)}" style="aspect-ratio:${ratio}">${inner}</div>${cap}</figure>`
@@ -845,8 +882,40 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
     if (!state.orig) renderPicker()
     scheduleRefresh()
   })
+  async function uploadImage(input) {
+    const path = input.dataset.upload
+    const file = input.files && input.files[0]
+    const status = document.getElementById(`${idOf(path)}-status`)
+    const say = (text) => { if (status) status.textContent = text }
+    if (!file || !assets) return
+    if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)) { say('Use a PNG, JPG, WebP, GIF or SVG image.'); return }
+    input.disabled = true
+    say('Uploading…')
+    try {
+      const size = await imageSize(file)
+      const res = await assets.upload(file)
+      const fig = getPath(state.p, path.replace(/\.src$/, ''))
+      fig.src = `/_blob/${res.id}`
+      if (size) { fig.width = size.w; fig.height = size.h }
+      markDirty()
+      renderForm()
+      flash('Image uploaded. Press Save to keep it.', 'ok', 3000)
+    } catch (err) {
+      const code = err && err.code
+      say(code === 'too_large' ? 'That image is over the size limit (20 MB, or 2 MB for SVG). Use a smaller file.'
+        : code === 'unsupported_type' ? 'That file type isn’t supported. Use a PNG, JPG, WebP, GIF or SVG image.'
+        : code === 'quota_or_state' ? 'Image storage is full. Remove images you no longer need, then try again.'
+        : code === 'rate_limited' ? 'Too many uploads at once. Wait a moment, then try again.'
+        : code === 'not_granted' || code === 'capability_disabled' ? 'Uploading isn’t available in this view.'
+        : 'Couldn’t upload the image. Check your connection and try again.')
+      input.disabled = false
+      input.value = ''
+    }
+  }
+
   form.addEventListener('change', (e) => {
     const el = e.target
+    if (el.dataset.upload) { uploadImage(el); return }
     if (el.dataset.optional) {
       const path = el.dataset.optional
       if (el.checked) setPath(state.p, path, makers[path]())
@@ -865,6 +934,13 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
   form.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]')
     const rem = e.target.closest('[data-remove]')
+    const clear = e.target.closest('[data-clear]')
+    if (clear) {
+      setPath(state.p, clear.dataset.clear, '')
+      markDirty()
+      renderForm()
+      return
+    }
     if (add) {
       const path = add.dataset.add
       const list = getPath(state.p, path) || []
@@ -946,7 +1022,9 @@ fieldset.obj legend { padding: 0 6px; font-weight: 500; font-size: 14px; }
 
   const use = (name) => (window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null))
   ;(async () => {
-    const [store, user] = await Promise.all([use('db'), use('user')])
+    const [store, user, files] = await Promise.all([use('db'), use('user'), use('assets')])
+    // Only people who can edit the builder may upload; everyone else keeps the repo-path box.
+    if (files) { assets = files; if (!state.dirty) renderForm() }
     if (user) {
       try { if ((await user.can('data.write')) === false) canWrite = false } catch {}
     }
