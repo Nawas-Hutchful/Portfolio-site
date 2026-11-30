@@ -53,6 +53,12 @@ claude.ai artifact: https://claude.ai/artifact/8soTz7FRWWF5tGn21zU3z7
 
    This adds the project, or replaces the one with the same slug. To take one off the site,
    run `npm run case-study:import -- --remove <slug>`.
+
+   Images can be uploaded straight into the builder (**Upload image** on the cover and every
+   figure). They're stored with the builder, so a sync by Claude downloads each one into
+   `public/work/<slug>/` (as `cover.png`, `final-1.jpg` and so on) and points the project at
+   it. If you use **Copy JSON** instead, the import stops and lists any uploaded images it
+   can't find there yet.
 4. Run `npm test`, then open a pull request.
 
 Also update:
