@@ -173,356 +173,190 @@
     "year": "2026"
   },
   {
-    "slug": "fieldnote",
-    "title": "Fieldnote",
-    "summary": "An offline-first mobile app that helps community health workers record household visits in low-connectivity areas.",
+    "caseStudy": {
+      "challenges": [
+        {
+          "detail": "The trade-off: Employees wanted access to all workplace services on mobile, but exposing every feature risked creating a cluttered and overwhelming experience.\n\nResearch finding: Users primarily needed a small set of high-frequency actions, such as clocking in, requesting leave, and checking notifications.\n\nDesign response: Prioritized the most common tasks on the home screen while organizing secondary services into clear, progressive navigation patterns.",
+          "title": "Comprehensive Functionality vs. Mobile Simplicity"
+        },
+        {
+          "detail": "The trade-off: Users needed access to important work information, but mobile screens provide significantly less space than desktop interfaces.\n\nResearch finding: Employees and managers wanted real-time visibility into attendance, leave statuses, approvals, and updates without navigating through multiple screens.\n\nDesign response: Surfaced only the most critical information as summaries, cards, and status indicators while allowing users to drill down for details when needed.",
+          "title": "Information Density vs. Glanceability"
+        },
+        {
+          "detail": "The trade-off: Employees expected quick access to workplace tools on mobile devices, but organizational services required secure authentication and data protection.\n\nResearch finding: Users frequently accessed services while commuting, traveling, or away from the office and expected a frictionless experience.\n\nDesign response: Reduced unnecessary steps for common actions while maintaining secure sign-in and access controls for sensitive employee information.",
+          "title": "Speed of Access vs. Security"
+        },
+        {
+          "detail": "The trade-off: A consistent experience improves usability, but employees and managers interact with different content and workflows.\n\nResearch finding: Users expected familiar navigation patterns across the app while still receiving information unique to their role.\n\nDesign response: Maintained a consistent navigation structure and design system while adapting content, shortcuts, and actions to different user needs.",
+          "title": "Consistency vs. Contextual Relevance"
+        },
+        {
+          "detail": "The trade-off: Allowing users to tailor their experience increases relevance, but too much customization can make navigation inconsistent and harder to learn.\n\nResearch finding: Users appreciated quick access to services they used most often, but still expected a familiar structure each time they opened the app.\n\nDesign response: Enabled personalization through shortcuts and content prioritization while preserving a stable and predictable navigation experience.",
+          "title": "Personalization vs. Predictability"
+        }
+      ],
+      "exploration": {
+        "comparison": {
+          "after": {
+            "alt": "Dashboard V2",
+            "art": "mobile",
+            "caption": "Mobile Dashboard Version 2",
+            "height": 3976,
+            "src": "/work/armsmobile/after.jpg",
+            "width": 1648
+          },
+          "before": {
+            "alt": "Dashboard V1",
+            "art": "wireframe",
+            "caption": "Mobile Dashboard Version 1",
+            "height": 3668,
+            "src": "/work/armsmobile/before.jpg",
+            "width": 1648
+          },
+          "note": "The second design was appealing, more details and easy to use for the users"
+        },
+        "figures": [],
+        "summary": "We explored a service-led experience against a task-led mobile experience. User testing showed that the task-led approach was easier to scan and better aligned with how employees used the app, enabling quicker access to high-frequency actions such as clocking in, managing leave, and viewing important updates. This direction ultimately informed the final design."
+      },
+      "finalDesign": {
+        "figures": [
+          {
+            "alt": "Dashboard",
+            "art": "mobile",
+            "caption": "Dashboard",
+            "height": 3976,
+            "src": "/work/armsmobile/final-1.jpg",
+            "width": 1648
+          },
+          {
+            "alt": "Services",
+            "art": "system",
+            "caption": "Services",
+            "height": 3668,
+            "src": "/work/armsmobile/final-2.jpg",
+            "width": 1648
+          },
+          {
+            "alt": "Settings",
+            "art": "mobile",
+            "caption": "Settings",
+            "height": 3668,
+            "src": "/work/armsmobile/final-3.jpg",
+            "width": 1648
+          },
+          {
+            "alt": "Dark mode",
+            "art": "mobile",
+            "caption": "Dark mode",
+            "height": 3976,
+            "src": "/work/armsmobile/final-4.jpg",
+            "width": 1648
+          }
+        ],
+        "highlights": [],
+        "summary": "ARMS Mobile differs from traditional employee portals by shifting the focus from service discovery to task completion. By prioritizing the actions users perform most frequently and making critical information immediately accessible, the app enables employees and managers to complete work-related tasks faster, stay informed in real time, and remain productive from anywhere. This task-first approach tested as more intuitive and efficient, resulting in a simpler and more engaging user experience."
+      },
+      "flows": {
+        "figures": [
+          {
+            "alt": "flows and IA",
+            "art": "map",
+            "caption": "Flows and IA",
+            "height": 2597,
+            "src": "/work/armsmobile/flows-1.png",
+            "width": 2400
+          }
+        ],
+        "summary": "Navigation was restructured around three questions: what is owed, what is due, and what is coming."
+      },
+      "lessons": [
+        "Mobile Users Prioritize Speed Over Exploration\n\nOne of the biggest learnings was that mobile users rarely browse for information. Instead, they want to complete specific tasks as quickly as possible. This reinforced the importance of surfacing high-frequency actions, such as clocking in, requesting leave, and reviewing approvals, directly on the home screen.",
+        "Designing for Context Matters More Than Designing for Features\n\nEmployees often interacted with the app while commuting, traveling, or away from their desks. Understanding these usage contexts helped shape a simpler, more focused experience that supported quick interactions rather than feature-heavy workflows.",
+        "What Works on Desktop Doesn't Automatically Work on Mobile\n\nSeveral patterns that worked well in the desktop experience felt overwhelming on smaller screens. This project taught me the importance of rethinking workflows for mobile rather than simply adapting existing desktop experiences.",
+        "Prioritization Creates Better Experiences\n\nResearch revealed that not every service needed equal visibility. By identifying the most frequently used actions and making them easier to access, I was able to create a more intuitive and efficient experience without sacrificing functionality.",
+        "Early Validation Reduces Design Risk\n\nExploring multiple concepts and validating them through usability testing helped uncover pain points before development. User feedback challenged assumptions and provided confidence that the final direction aligned with actual user needs.",
+        "This project reinforced the importance of designing for context, not just functionality. Through research, concept exploration, and usability testing, I learned that successful mobile experiences are built around speed, prioritization, and real user behaviors. By focusing on high-frequency tasks and validating decisions with users, I was able to create a solution that felt intuitive, efficient, and genuinely useful in employees' day-to-day work."
+      ],
+      "overview": "The ARMS Mobile App is a mobile application designed to provide Secure, Portable Access (SPA) to work resources for employees. The application enables access anytime, anywhere, with the tagline \"even in space\" reflecting its comprehensive accessibility goals.\nThe ARMS Mobile App's core value proposition centers on Secure, Portable Access (SPA), a comprehensive approach to workplace resource management that addresses the modern need for flexible, secure work environments.",
+      "platform": "Mobile",
+      "problem": {
+        "detail": "As workplace expectations evolved toward greater flexibility and mobility, employees needed a convenient way to manage work-related tasks anytime and anywhere. Without a dedicated mobile solution, routine administrative processes became time-consuming, reducing productivity and creating friction in the employee experience",
+        "statement": "The ARMS Mobile App was created to address key challenges employees faced when accessing workplace tools and services away from their desks. Existing systems were primarily designed for desktop use, making it difficult for employees to complete routine tasks efficiently while on the move."
+      },
+      "research": {
+        "approach": "To understand how employees currently managed work-related tasks on mobile devices, I conducted research focused on uncovering pain points, usage patterns, and opportunities for a better mobile experience.",
+        "findings": [
+          {
+            "detail": "Actions such as requesting leave, checking attendance records, and accessing company resources often required users to wait until they were at their workstation, creating unnecessary delays and reducing flexibility.",
+            "title": "Employees were dependent on desktop systems for routine tasks."
+          },
+          {
+            "detail": "Users had to navigate multiple applications and platforms to complete related tasks, leading to confusion and increased effort.",
+            "title": "Existing mobile experiences were fragmented and inconsistent."
+          },
+          {
+            "detail": "Employees primarily wanted quick access to high-frequency tasks such as clocking in, viewing leave balances, receiving notifications, and approving requests.",
+            "title": "Speed and convenience were more important than feature volume."
+          },
+          {
+            "detail": "Delays in accessing attendance records, leave statuses, and organizational updates made it difficult for employees and managers to make timely decisions.",
+            "title": "Users needed real-time visibility into workplace information."
+          },
+          {
+            "detail": "Many interactions happened while commuting, traveling, or away from a desk, requiring simplified navigation, clear prioritization, and fewer steps to complete tasks.",
+            "title": "Users expected a mobile experience optimized for on-the-go usage."
+          }
+        ],
+        "methods": [
+          "User Interviews",
+          "Stakeholder Interviews",
+          "Contextual Inquiry",
+          "Workflow Analysis",
+          "Usability Testing"
+        ]
+      },
+      "team": "1 designer, 4 engineers, 1 PM",
+      "timeline": "Not specified",
+      "users": {
+        "segments": [
+          {
+            "context": "Who they are\n Employees across the organization who rely on internal services to manage daily work activities and administrative tasks.\n\nWhen they use ARMS Mobile\n\nLogging work hours and attendance while on the move.\nApplying for annual, sick, or emergency leave.\nChecking leave balances and request statuses.\nReceiving company updates, notifications, and reminders.\nAccessing workplace services without needing a desktop.\n\nPrimary Goal\n Complete routine work tasks quickly and stay connected to the organization from anywhere.",
+            "name": "Employee"
+          },
+          {
+            "context": "Who they are\n Supervisors responsible for monitoring employee attendance, approving requests, and managing team availability.\n\nWhen they use ARMS Mobile\n\nReviewing and approving leave requests in real time.\nMonitoring attendance and work-hour records.\nTracking team availability for planning purposes.\nReceiving notifications requiring immediate action.\nAccessing workforce information while away from the office.\n\nPrimary Goal\n Make timely decisions, maintain visibility into team activities, and manage operations efficiently from a mobile device.",
+            "name": "Manager / Team Lead"
+          },
+          {
+            "context": "Who they are\n Employees who frequently work outside the office, travel between locations, or follow hybrid work arrangements.\n\nWhen they use ARMS Mobile\n\nClocking in and out from different work locations.\nAccessing company services without a corporate workstation.\nViewing real-time updates and announcements.\nManaging leave requests while traveling or working remotely.\n\nPrimary Goal\n Stay productive and connected to workplace services regardless of location.",
+            "name": "Remote Employees"
+          }
+        ],
+        "summary": "Employees and managers who are normally working remote or not in the office can access the resources and use"
+      }
+    },
     "category": "Mobile",
-    "year": "2025",
-    "role": "Lead product designer",
-    "tools": [
-      "Figma",
-      "Maze",
-      "FigJam"
-    ],
-    "tone": "lime",
-    "featured": true,
-    "isPlaceholder": true,
     "cover": {
+      "alt": "Mobile",
       "art": "mobile",
-      "alt": "Three phone screens from the Fieldnote app showing a visit checklist",
-      "width": 1600,
-      "height": 900
+      "height": 1350,
+      "src": "/work/armsmobile/cover.jpg",
+      "width": 2400
     },
-    "caseStudy": {
-      "timeline": "14 weeks",
-      "team": "1 designer, 1 researcher, 3 engineers, 1 PM",
-      "platform": "Android",
-      "overview": "Fieldnote replaces paper visit forms with a guided mobile flow that works without a connection and syncs when one becomes available. The project covered research, information architecture, interaction design and a design-system foundation for the engineering team.",
-      "problem": {
-        "statement": "Health workers were spending more time on paperwork than with the families they visited.",
-        "detail": "Visit records were filled in on paper and re-typed at the end of each week. Data arrived late, forms were often incomplete, and supervisors had little visibility into which households still needed follow-up."
-      },
-      "users": {
-        "summary": "Two groups shaped the design: the health workers who record visits, and the supervisors who plan follow-up from that data.",
-        "segments": [
-          {
-            "name": "Community health workers",
-            "context": "Walk between households all day, often in bright sunlight, with intermittent mobile data and shared, low-end Android phones."
-          },
-          {
-            "name": "Supervisors",
-            "context": "Plan weekly routes and escalate urgent cases. Need to see what changed since the last sync, not every record."
-          }
-        ]
-      },
-      "research": {
-        "approach": "We spent time alongside health workers during visits before designing anything, then tested paper prototypes in the same conditions the app would be used in.",
-        "methods": [
-          "Contextual inquiry",
-          "Semi-structured interviews",
-          "Paper-form audit",
-          "Paper prototype tests",
-          "Supervisor workshops"
-        ],
-        "findings": [
-          {
-            "title": "Connectivity is the exception",
-            "detail": "Any step that waited on the network stalled the visit, so every action had to work offline first."
-          },
-          {
-            "title": "Forms were read aloud",
-            "detail": "Workers asked questions conversationally. A rigid form order made conversations feel like interrogations."
-          },
-          {
-            "title": "Follow-ups were remembered, not recorded",
-            "detail": "The most important information — what to check next time — had no field on the paper form."
-          }
-        ]
-      },
-      "challenges": [
-        {
-          "title": "Designing for interruption",
-          "detail": "Visits are interrupted constantly. Progress had to save on every input and resume exactly where it stopped."
-        },
-        {
-          "title": "Sync without anxiety",
-          "detail": "People needed to trust that their records were safe without understanding how syncing works."
-        },
-        {
-          "title": "Readable outdoors",
-          "detail": "Contrast, type size and touch targets were chosen for direct sunlight and one-handed use."
-        }
-      ],
-      "flows": {
-        "summary": "The visit flow was reorganised around conversation topics rather than form sections, with a persistent follow-up note available from every step.",
-        "figures": [
-          {
-            "art": "flow",
-            "caption": "Visit flow, from household selection to follow-up note",
-            "alt": "Visit flow, from household selection to follow-up note",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "map",
-            "caption": "Information architecture for worker and supervisor views",
-            "alt": "Information architecture for worker and supervisor views",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "exploration": {
-        "summary": "Early concepts tested a single long form, a card-per-question model and a topic-based checklist. The checklist balanced speed with the freedom to follow the conversation.",
-        "comparison": {
-          "before": {
-            "art": "wireframe",
-            "caption": "Concept A: single scrolling form",
-            "alt": "Wireframe of a single scrolling form",
-            "width": 1600,
-            "height": 1000
-          },
-          "after": {
-            "art": "mobile",
-            "caption": "Concept C: topic-based checklist",
-            "alt": "Wireframe of a topic-based checklist",
-            "width": 1600,
-            "height": 1000
-          },
-          "note": "The checklist let workers jump between topics without losing their place."
-        },
-        "figures": [
-          {
-            "art": "wireframe",
-            "caption": "Low-fidelity wireframes from the first test round",
-            "alt": "Low-fidelity wireframes from the first test round",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "wireframe",
-            "caption": "Sync-state explorations",
-            "alt": "Sync-state explorations",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "finalDesign": {
-        "summary": "The final interface keeps the current household, progress and sync state visible at all times, and uses large, high-contrast controls throughout.",
-        "highlights": [
-          {
-            "title": "Topic checklist",
-            "detail": "Questions grouped by topic, completed in any order, with clear progress."
-          },
-          {
-            "title": "Follow-up first",
-            "detail": "A follow-up note is one tap away from every screen and surfaces on the next visit."
-          },
-          {
-            "title": "Quiet sync status",
-            "detail": "A single status line explains what is saved locally and what has been sent."
-          }
-        ],
-        "figures": [
-          {
-            "art": "mobile",
-            "caption": "Household overview and visit checklist",
-            "alt": "Phone screens showing the household overview and visit checklist",
-            "width": 1600,
-            "height": 1100
-          },
-          {
-            "art": "mobile",
-            "caption": "Follow-up note and sync status",
-            "alt": "Phone screens showing the follow-up note and sync status",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "system",
-            "caption": "Core components and type scale",
-            "alt": "Grid of interface components and a type scale",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "validation": {
-        "summary": "PLACEHOLDER: describe how the design was validated (for example, moderated usability tests with health workers) and add outcomes only when they are measured.",
-        "outcomes": []
-      },
-      "lessons": [
-        "Testing in the real environment surfaced problems a lab never would — glare, interruptions and shared devices.",
-        "Designing the empty, offline and error states first made the happy path simpler.",
-        "Involving engineers in research sessions shortened handoff and reduced rework."
-      ]
-    }
-  },
-  {
-    "slug": "ledgerline",
-    "title": "Ledgerline",
-    "summary": "A calmer invoicing and cash-flow workspace for small studios that do their own bookkeeping.",
-    "category": "Web",
-    "year": "2024",
-    "role": "Product designer",
+    "role": "Lead UX Designer",
+    "slug": "armsmobile",
+    "summary": "ARMS Mobile is a mobile-first enterprise application that serves as a unified gateway to internal tools, services, and workplace resources. Designed to support employees on the go, the app streamlines access to critical functions such as leave management, attendance tracking, and organizational updates through a seamless and intuitive mobile experience. By consolidating essential workplace services into a single platform, ARMS Mobile reduces the need to switch between multiple systems, improves productivity, and empowers employees to stay connected and manage work-related tasks anytime, anywhere.",
+    "title": "ARMS Mobile",
+    "tone": "sand",
     "tools": [
       "Figma",
-      "Notion",
-      "Protopie"
+      "Claude Design",
+      "Figjam",
+      "Confluence",
+      "Jira"
     ],
-    "tone": "sand",
-    "isPlaceholder": true,
-    "cover": {
-      "art": "web",
-      "alt": "Ledgerline dashboard showing invoices and a cash-flow chart",
-      "width": 1600,
-      "height": 1200
-    },
-    "caseStudy": {
-      "timeline": "10 weeks",
-      "team": "2 designers, 4 engineers, 1 PM",
-      "platform": "Web (desktop first)",
-      "overview": "Ledgerline is a web app for small creative studios to send invoices, chase payments and understand upcoming cash flow without an accountant in the room.",
-      "problem": {
-        "statement": "Studio owners avoided their finances because every tool made them feel like they were doing it wrong.",
-        "detail": "Existing tools assumed accounting knowledge. Owners exported spreadsheets to answer simple questions like “can we afford to hire next month?”."
-      },
-      "users": {
-        "summary": "Owners and producers at studios of two to fifteen people, managing finances part-time between client work.",
-        "segments": [
-          {
-            "name": "Studio owners",
-            "context": "Want a weekly picture of money in and out, and dread the admin of chasing late invoices."
-          },
-          {
-            "name": "Producers",
-            "context": "Create invoices from project milestones and need them to match what was agreed with clients."
-          }
-        ]
-      },
-      "research": {
-        "approach": "Interviews and diary studies over three weeks captured how studios actually handled money, followed by card sorting to shape navigation.",
-        "methods": [
-          "Interviews",
-          "Diary study",
-          "Card sorting",
-          "Tree testing"
-        ],
-        "findings": [
-          {
-            "title": "Questions, not reports",
-            "detail": "People came with specific questions; dashboards full of charts did not answer them."
-          },
-          {
-            "title": "Chasing is emotional",
-            "detail": "Reminding clients to pay felt awkward, so it was postponed until it became urgent."
-          },
-          {
-            "title": "Language was a barrier",
-            "detail": "Accounting terms caused hesitation. Plain language increased confidence in tree tests."
-          }
-        ]
-      },
-      "challenges": [
-        {
-          "title": "Simplicity without hiding detail",
-          "detail": "Plain summaries had to lead to the underlying numbers for owners who wanted them."
-        },
-        {
-          "title": "Polite automation",
-          "detail": "Payment reminders needed to feel personal and stay under the owner’s control."
-        }
-      ],
-      "flows": {
-        "summary": "Navigation was restructured around three questions: what is owed, what is due, and what is coming.",
-        "figures": [
-          {
-            "art": "map",
-            "caption": "Navigation model built from card-sort results",
-            "alt": "Navigation model built from card-sort results",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "flow",
-            "caption": "Invoice creation and reminder flow",
-            "alt": "Invoice creation and reminder flow",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "exploration": {
-        "summary": "We explored a chart-led dashboard against a question-led overview. The question-led version tested as easier to scan.",
-        "comparison": {
-          "before": {
-            "art": "wireframe",
-            "caption": "Chart-led dashboard concept",
-            "alt": "Wireframe of a dashboard made of charts",
-            "width": 1600,
-            "height": 1000
-          },
-          "after": {
-            "art": "web",
-            "caption": "Question-led overview",
-            "alt": "Wireframe of an overview organised by plain-language questions",
-            "width": 1600,
-            "height": 1000
-          },
-          "note": "Leading with plain-language questions made the next action obvious."
-        },
-        "figures": [
-          {
-            "art": "wireframe",
-            "caption": "Reminder tone and scheduling explorations",
-            "alt": "Reminder tone and scheduling explorations",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "finalDesign": {
-        "summary": "A focused overview, invoice builder and reminder schedule, unified by a restrained component library.",
-        "highlights": [
-          {
-            "title": "Cash-flow outlook",
-            "detail": "A forward-looking view of expected payments, written in plain language."
-          },
-          {
-            "title": "Reminder schedule",
-            "detail": "Editable, friendly reminders that owners approve before anything is sent."
-          }
-        ],
-        "figures": [
-          {
-            "art": "web",
-            "caption": "Overview with outlook and outstanding invoices",
-            "alt": "Desktop overview screen with cash-flow outlook",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "web",
-            "caption": "Invoice builder",
-            "alt": "Desktop invoice builder screen",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "system",
-            "caption": "Ledgerline component library",
-            "alt": "Component library tiles",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
-      },
-      "lessons": [
-        "Naming is design work: plain language did more for confidence than any visual change.",
-        "Diary studies revealed timing patterns that interviews alone missed."
-      ]
-    }
+    "year": "2026"
   },
   {
     "slug": "transit-pass",
