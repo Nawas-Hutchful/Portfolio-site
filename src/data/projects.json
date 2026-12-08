@@ -359,137 +359,180 @@
     "year": "2026"
   },
   {
-    "slug": "transit-pass",
-    "title": "Transit Pass",
-    "summary": "A redesigned ticketing flow for a city transit app, focused on buying the right fare in under a minute.",
-    "category": "Mobile",
-    "year": "2024",
-    "role": "Interaction designer",
+    "slug": "entra",
+    "title": "ENTRA",
+    "summary": "Entra is an internal self-service staffing platform that connects employees and trainees with project opportunities while enabling BDMs, managers, and staffing teams to efficiently manage talent allocation, role matching, and project assignments from a single platform.",
+    "category": "Web",
+    "role": "Scrum master (Agile Facilitator)",
+    "year": "2026",
+    "tone": "slate",
     "tools": [
       "Figma",
-      "Protopie",
-      "Maze"
+      "Jira",
+      "Claude",
+      "Slack",
+      "MS Team"
     ],
-    "tone": "slate",
-    "isPlaceholder": true,
     "cover": {
-      "art": "mobile",
-      "alt": "Transit Pass screens showing fare selection and a digital ticket",
-      "width": 1600,
-      "height": 1200
+      "alt": "Entra cover",
+      "art": "web",
+      "height": 1024,
+      "src": "/work/entra/cover.png",
+      "width": 1440
     },
     "caseStudy": {
-      "timeline": "8 weeks",
-      "team": "1 designer, 1 researcher, 2 engineers",
-      "platform": "iOS and Android",
-      "overview": "Transit Pass reworks how riders choose and buy fares, from first-time visitors to daily commuters.",
+      "overview": "Entra is an internal self-service staffing platform that helps employees and trainees discover and apply for project opportunities while enabling managers, BDMs, and staffing teams to efficiently allocate talent across projects. My role involved leading the end-to-end product design process, including user research, workflow design, information architecture, interaction design, and usability testing to create a transparent and streamlined staffing experience.",
+      "platform": "Web",
+      "team": "1 designer, 1 PO , 6 engineers, 1 SM",
+      "timeline": "Not specified",
       "problem": {
-        "statement": "Riders could not tell which fare they needed, so many bought the wrong one or gave up at the station.",
-        "detail": "The fare list mirrored internal fare codes rather than the journeys people were making."
-      },
-      "users": {
-        "summary": "Commuters, occasional riders and visitors, often buying under time pressure at a stop.",
-        "segments": [
-          {
-            "name": "Daily commuters",
-            "context": "Want their usual pass in one tap and a reminder before it expires."
-          },
-          {
-            "name": "Visitors",
-            "context": "Do not know zones or fare types and need guidance in plain language."
-          }
-        ]
+        "statement": "Employees and trainees lacked visibility into available project opportunities, while managers struggled to efficiently identify and allocate the right talent to open roles.",
+        "detail": "This disconnected staffing process created uncertainty for employees seeking growth opportunities and made it difficult for project teams to quickly fill resource gaps. As a result, opportunities could be missed, staffing decisions took longer, and available talent was not always utilized effectively. A more transparent and structured approach was needed to improve talent visibility, accelerate project allocation, and create a fairer, more efficient staffing experience for everyone involved."
       },
       "research": {
-        "approach": "Intercept interviews at stations and first-click tests on the existing fare list.",
+        "approach": "To understand the challenges within the staffing process, I conducted research with both talent-seeking employees and the teams responsible for staffing projects. The goal was to identify where visibility, communication, and decision-making were breaking down across the staffing lifecycle.",
         "methods": [
-          "Intercept interviews",
-          "First-click testing",
-          "Support-ticket review"
+          "User Interviews",
+          "Stakeholder Interviews",
+          "Workflow Mapping",
+          "Process Analysis",
+          "Usability Testing",
+          "Requirements"
         ],
         "findings": [
           {
-            "title": "Journeys, not fares",
-            "detail": "People described where they were going, not which fare product they wanted."
+            "title": "Employees had limited visibility into available project opportunities.",
+            "detail": "The biggest challenge was not a shortage of opportunities or talent, but a lack of visibility and coordination between them. By creating a transparent and centralized staffing experience, Entra made it easier for employees to find opportunities and for staffing teams to identify and allocate the right talent more efficiently."
+          }
+        ]
+      },
+      "users": {
+        "summary": "Employees & Trainees, Staffing team, BDMs, Account managers",
+        "segments": [
+          {
+            "name": "Employees & Trainees",
+            "context": "Who they are\n Employees and trainees seeking project experience, career growth, and opportunities to contribute to client engagements.\n\nWhen they use Entra\n\nBrowsing available project opportunities.\nApplying for roles that match their skills and interests.\nTracking application status and staffing outcomes.\nDiscovering new growth and learning opportunities within the organization.\n\nPrimary Goal\n Find and secure relevant project opportunities that align with their skills, availability, and career aspirations."
           },
           {
-            "title": "Time pressure",
-            "detail": "Most purchases happened within a few minutes of boarding."
+            "name": "Staffing Team",
+            "context": "Who they are\n Resource managers and staffing coordinators responsible for matching talent to project demands across the organization.\n\nWhen they use Entra\n\nReviewing project staffing requirements.\nMatching candidates to open roles.\nManaging staffing pipelines and allocations.\nMonitoring resource availability and project demand.\n\nPrimary Goal\n Efficiently allocate the right talent to the right projects while maximizing resource utilization."
+          },
+          {
+            "name": "Business Development Managers (BDMs)",
+            "context": "Who they are\n Business leaders responsible for delivering projects and ensuring teams are staffed with the appropriate skills.\n\nWhen they use Entra\n\nCreating and managing project role requirements.\nReviewing recommended candidates.\nEvaluating talent suitability for client engagements.\nMaking staffing decisions to support project delivery.\n\nPrimary Goal\n Fill open project roles quickly with qualified talent to meet delivery timelines and client expectations."
+          },
+          {
+            "name": "People Managers",
+            "context": "Who they are\n Managers responsible for supporting employee growth, performance, and project placement.\n\nWhen they use Entra\n\nMonitoring team members' project assignments.\nSupporting employees in finding suitable opportunities.\nReviewing availability and utilization information.\nContributing to staffing and career development decisions.\n\nPrimary Goal\n Balance employee development goals with business staffing needs while ensuring talent is effectively utilized."
           }
         ]
       },
-      "challenges": [
-        {
-          "title": "Guidance without friction",
-          "detail": "Visitors needed help; commuters needed speed. One flow had to serve both."
-        },
-        {
-          "title": "Ticket validity at a glance",
-          "detail": "Inspectors and riders both needed to read a ticket’s status instantly."
-        }
-      ],
       "flows": {
-        "summary": "A “Where are you going?” entry point recommends a fare, while saved fares stay one tap away for regulars.",
+        "summary": "IA and User Journey",
         "figures": [
           {
+            "alt": "Employee",
             "art": "flow",
-            "caption": "Fare recommendation flow",
-            "alt": "Fare recommendation flow",
-            "width": 1600,
-            "height": 1000
+            "caption": "IA for Employees",
+            "height": 2071,
+            "src": "/work/entra/flows-1.png",
+            "width": 4000
+          },
+          {
+            "alt": "IA for staffing",
+            "art": "flow",
+            "caption": "IA for Staffing",
+            "height": 1094,
+            "src": "/work/entra/flows-2.png",
+            "width": 4000
+          },
+          {
+            "alt": "IA for BDM",
+            "art": "flow",
+            "caption": "IA for BDM",
+            "height": 2310,
+            "src": "/work/entra/flows-3.png",
+            "width": 4000
+          },
+          {
+            "alt": "IA for Training",
+            "art": "flow",
+            "caption": "IA for Training",
+            "height": 5447,
+            "src": "/work/entra/flows-4.png",
+            "width": 4000
           }
         ]
       },
+      "challenges": [],
       "exploration": {
         "summary": "We compared a fare-catalogue layout with a journey-first recommendation.",
-        "figures": [
-          {
-            "art": "wireframe",
-            "caption": "Fare-catalogue and journey-first wireframes",
-            "alt": "Fare-catalogue and journey-first wireframes",
-            "width": 1600,
-            "height": 1000
-          },
-          {
-            "art": "wireframe",
-            "caption": "Ticket validity states",
-            "alt": "Ticket validity states",
-            "width": 1600,
-            "height": 1000
-          }
-        ]
+        "figures": []
       },
       "finalDesign": {
-        "summary": "Journey-first purchasing, a saved-fare shortcut and a high-contrast live ticket.",
-        "highlights": [
-          {
-            "title": "Journey-first",
-            "detail": "Riders describe their trip; the app recommends the fare."
-          },
-          {
-            "title": "Live ticket",
-            "detail": "Animated validity indicator readable from arm’s length."
-          }
-        ],
+        "summary": "The final experience was designed around the moments that matter most in the staffing workflow: discovering opportunities, evaluating candidates, and making staffing decisions quickly and confidently.",
+        "highlights": [],
         "figures": [
           {
-            "art": "mobile",
-            "caption": "Fare recommendation and checkout",
-            "alt": "Phone screens showing fare recommendation and checkout",
-            "width": 1600,
-            "height": 1000
+            "alt": "Admins",
+            "art": "web",
+            "caption": "Admin Screen",
+            "height": 1500,
+            "src": "/work/entra/final-1.jpg",
+            "width": 2400
           },
           {
+            "alt": "BDM",
+            "art": "web",
+            "caption": "BDM Screens",
+            "height": 1500,
+            "src": "/work/entra/final-2.png",
+            "width": 2400
+          },
+          {
+            "alt": "Staffing",
+            "art": "web",
+            "caption": "Staffing Screen",
+            "height": 1500,
+            "src": "/work/entra/final-3.jpg",
+            "width": 2400
+          },
+          {
+            "alt": "PO/SM",
+            "art": "web",
+            "caption": "PO/SM Screen",
+            "height": 1500,
+            "src": "/work/entra/final-4.jpg",
+            "width": 2400
+          },
+          {
+            "alt": "Delivery team",
+            "art": "web",
+            "caption": "Delivery Team Screen",
+            "height": 900,
+            "src": "/work/entra/final-5.png",
+            "width": 1440
+          },
+          {
+            "alt": "Employee",
+            "art": "web",
+            "caption": "Employee Screen",
+            "height": 1500,
+            "src": "/work/entra/final-6.jpg",
+            "width": 2400
+          },
+          {
+            "alt": "Trainee",
             "art": "mobile",
-            "caption": "Live ticket",
-            "alt": "Phone screen showing a live ticket",
-            "width": 1600,
-            "height": 1000
+            "caption": "Trainee Screen",
+            "height": 1500,
+            "src": "/work/entra/final-7.jpg",
+            "width": 2400
           }
         ]
       },
       "lessons": [
-        "Matching users’ mental models mattered more than reducing the number of steps."
+        "As Scrum Master, this project reinforced the importance of stakeholder alignment, continuous user feedback, and cross-functional collaboration. Managing a product that served multiple user groups taught me that successful delivery depends not only on effective sprint execution but also on creating shared understanding, maintaining transparency, and ensuring decisions are guided by evidence rather than assumptions."
       ]
     }
   },
