@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Download } from 'lucide-react'
 import { portfolio, visibleSocials } from '../data/portfolio'
 import { LineReveal, Reveal } from '../components/motion'
 import { HeroRing } from '../components/hero-ring/HeroRing'
@@ -72,6 +72,20 @@ export function Contact() {
                   </li>
                 ))}
               </ul>
+            )}
+
+            {portfolio.cvUrl && (
+              <div className="contact__cv">
+                <div className="contact__cv-text">
+                  <h3 className="mono muted contact__cv-label">CV / Resume</h3>
+                  <p>A one-page summary of my skills, process and selected work.</p>
+                </div>
+                <a href={portfolio.cvUrl} className="btn btn--secondary" download>
+                  <Download size={18} aria-hidden />
+                  <span>Download CV</span>
+                  <span className="visually-hidden"> (PDF)</span>
+                </a>
+              </div>
             )}
           </Reveal>
         </div>

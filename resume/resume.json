@@ -1,0 +1,92 @@
+{
+  "name": "Nawas Hutchful",
+  "title": "Product Designer & Agile Facilitator",
+  "contact": {
+    "email": "hutchfulnaz@gmail.com",
+    "phone": "",
+    "location": "",
+    "website": "",
+    "linkedin": ""
+  },
+
+  "summary": "Product Designer and Agile Facilitator who turns complex, multi-system workflows into products people understand at a glance. I lead design end to end (research, information architecture, interaction and interface design, prototyping and usability testing) and keep cross-functional teams aligned from discovery to delivery. A background in graphic design and front-end development means I design with the build in mind.",
+
+  "highlights": [
+    "Lead designer on three enterprise products across web and mobile",
+    "End-to-end ownership: research, IA, UI, usability testing and handoff",
+    "Scrum Master for a nine-person cross-functional product team",
+    "Front-end skills (HTML & CSS) that make design handoff smoother"
+  ],
+
+  "experience": [],
+
+  "projects": [
+    {
+      "name": "ARMS Dashboard",
+      "role": "Lead UX Designer",
+      "meta": "Web · 2026",
+      "team": "1 designer, 3 engineers, 1 PM",
+      "tagline": "Enterprise service portal: one point of access for internal applications and services.",
+      "bullets": [
+        "Owned the design from research to final UI for a portal that brings disconnected internal systems into one interface.",
+        "Ran stakeholder and user interviews, workflow analysis and usability reviews to find out why services were hard to discover.",
+        "Put high-frequency services such as Leave Management and ClockIt first, and grouped the rest into clear categories to avoid overload.",
+        "Designed customisable widgets and text-size adjustment so employees can shape the dashboard around their own work."
+      ]
+    },
+    {
+      "name": "ARMS Mobile",
+      "role": "Lead UX Designer",
+      "meta": "Mobile · 2026",
+      "team": "1 designer, 4 engineers, 1 PM",
+      "tagline": "Mobile-first gateway giving employees secure, portable access to workplace tools.",
+      "bullets": [
+        "Designed the mobile companion to ARMS, bringing leave, attendance and company updates to employees away from their desks.",
+        "Used contextual inquiry, interviews and usability testing to learn that mobile users want to finish a task fast, not browse.",
+        "Surfaced the most common actions (clocking in, requesting leave, reviewing approvals) on the home screen, with other services in progressive navigation.",
+        "Defined the information architecture and user flows that the engineering team built from."
+      ]
+    },
+    {
+      "name": "Entra",
+      "role": "Scrum Master (Agile Facilitator)",
+      "meta": "Web · 2026",
+      "team": "1 designer, 1 PO, 6 engineers, 1 SM",
+      "tagline": "Self-service staffing platform matching employees and trainees with project roles.",
+      "bullets": [
+        "Facilitated sprints for a nine-person team building one platform for employees, trainees, BDMs, managers and staffing teams.",
+        "Led the product design process: research with each user group, workflow mapping, IA, interaction design and usability testing.",
+        "Kept stakeholders aligned across several user groups through transparency, continuous feedback and evidence-based decisions."
+      ]
+    }
+  ],
+
+  "skills": [
+    {
+      "title": "Product design",
+      "items": ["Interaction design", "Information architecture", "UI & visual design", "Design systems", "Wireframing", "Prototyping"]
+    },
+    {
+      "title": "Research",
+      "items": ["User & stakeholder interviews", "Usability testing", "Contextual inquiry", "Journey & workflow mapping", "Synthesis"]
+    },
+    {
+      "title": "Agile delivery",
+      "items": ["Scrum facilitation", "Sprint ceremonies", "Stakeholder alignment", "Requirements", "Design QA & handoff"]
+    }
+  ],
+
+  "tools": ["Figma", "FigJam", "Figma Make", "Jira", "Confluence", "Notion", "Claude Design", "Claude Code", "HTML & CSS"],
+
+  "process": ["Discover", "Define", "Explore", "Design & validate", "Deliver & improve"],
+
+  "principles": [
+    { "title": "Clarity over cleverness", "detail": "If people have to think about the interface, it is in the way." },
+    { "title": "Evidence before opinion", "detail": "Research and testing settle debates faster than taste." },
+    { "title": "Design with the build in mind", "detail": "Good handoff starts in the first conversation with engineering." }
+  ],
+
+  "education": [],
+  "certifications": [],
+  "languages": []
+}

@@ -30,8 +30,9 @@ export const portfolio = {
     { label: 'Dribbble', href: '' },
   ] as SocialLink[],
 
-  // PLACEHOLDER: put your CV in /public (e.g. '/cv.pdf') and set the path here. '' hides the link.
-  cvUrl: '',
+  // The downloadable CV, generated from resume/resume.json with `npm run resume:build`
+  // (see resume/README.md). '' hides the CV links.
+  cvUrl: '/cv/Nawas-Hutchful-CV.pdf',
 
   // Only set `open: true` when it reflects your actual status.
   availability: {
