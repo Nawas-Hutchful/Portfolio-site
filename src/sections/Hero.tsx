@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react'
+import { Download } from 'lucide-react'
 import { portfolio } from '../data/portfolio'
 import { ButtonLink } from '../components/ui/Button'
 import { HeroRing } from '../components/hero-ring/HeroRing'
@@ -74,6 +75,13 @@ export function Hero() {
           <ButtonLink to="#about" variant="secondary" icon="none">
             About me
           </ButtonLink>
+          {portfolio.cvUrl && (
+            <a href={portfolio.cvUrl} className="btn btn--secondary" download>
+              <Download className="btn__icon" size={18} aria-hidden />
+              <span>Download CV</span>
+              <span className="visually-hidden"> (PDF)</span>
+            </a>
+          )}
         </div>
       </div>
       <a href="#approach" className="hero__cue">
