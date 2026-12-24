@@ -20,7 +20,7 @@ function seo(siteUrl: string | undefined): Plugin {
       if (!base) return html
       return html
         .replace('<!-- seo:canonical -->', `<link rel="canonical" href="${base}/" />\n    <meta property="og:url" content="${base}/" />`)
-        .replace('content="/og-image.png"', `content="${base}/og-image.png"`)
+        .replace(/content="[^"]*\/og-image\.png"/, `content="${base}/og-image.png"`)
     },
     generateBundle() {
       const robots = ['User-agent: *', 'Allow: /', base ? `Sitemap: ${base}/sitemap.xml` : ''].filter(Boolean).join('\n')
@@ -42,7 +42,7 @@ function seo(siteUrl: string | undefined): Plugin {
  * this the browser only finds them after the JavaScript has run and the page has
  * rendered, so the headline waited on them. Other subsets load only when needed.
  */
-function preloadFonts(): Plugin {
+function preloadFonts(base: string): Plugin {
   const FIRST_SCREEN = /^assets\/(space-grotesk|inter)-latin-wght-normal-[\w-]+\.woff2$/
   return {
     name: 'portfolio-preload-fonts',
@@ -54,7 +54,7 @@ function preloadFonts(): Plugin {
           .filter((file) => FIRST_SCREEN.test(file))
           .map((file) => ({
             tag: 'link',
-            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+            attrs: { rel: 'preload', href: `${base}${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
             injectTo: 'head' as const,
           }))
       },
@@ -64,8 +64,12 @@ function preloadFonts(): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  // Where the site is served from. '/' for Vercel and local dev; GitHub Pages
+  // builds with BASE_PATH=/Portfolio-site/ (see .github/workflows/deploy-pages.yml).
+  const base = `/${(env.BASE_PATH ?? '').replace(/^\/+|\/+$/g, '')}/`.replace(/\/+/g, '/')
   return {
-    plugins: [react(), seo(env.VITE_SITE_URL), preloadFonts()],
+    base,
+    plugins: [react(), seo(env.VITE_SITE_URL), preloadFonts(base)],
     build: {
       // three.js (the hero rings) is a ~540 kB lazy chunk loaded after first paint.
       chunkSizeWarningLimit: 600,

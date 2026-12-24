@@ -1,0 +1,72 @@
+# Builds the site and publishes it to GitHub Pages:
+#   https://nawas-hutchful.github.io/Portfolio-site/
+#
+# Runs whenever main changes. Merges done by the auto-merge workflow use the
+# built-in token, which does not start `push` workflows, so this also runs when
+# an auto-merge run finishes successfully. It can be started by hand from the
+# Actions tab too.
+#
+# The site is served from a sub-path, so it is built with BASE_PATH. If you add a
+# custom domain later, set BASE_PATH to / and SITE_URL to the domain.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Auto-merge into main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer one replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  BASE_PATH: /Portfolio-site/
+  SITE_URL: https://nawas-hutchful.github.io/Portfolio-site
+
+jobs:
+  build:
+    name: Build
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SITE_URL: ${{ env.SITE_URL }}
+      - name: Prepare for Pages
+        run: |
+          # Pages has no rewrites: serve the app for unknown paths (/work/<slug>, refreshes).
+          cp dist/index.html dist/404.html
+          # Serve files as they are, without Jekyll processing.
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

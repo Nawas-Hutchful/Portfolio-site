@@ -1,5 +1,6 @@
 import type { Project } from './types.ts'
 import data from './projects.json'
+import { withAssetBase } from './asset.ts'
 
 /**
  * Selected work.
@@ -18,7 +19,7 @@ import data from './projects.json'
  * `srcSet` / `sources` for responsive or AVIF/WebP versions) on any visual.
  * Keep `width` / `height` matching the image so the layout stays stable.
  */
-export const projects = data as Project[]
+export const projects = withAssetBase(data as Project[])
 
 export const getProject = (slug: string | undefined) => projects.find((p) => p.slug === slug)
 
