@@ -6,12 +6,14 @@
  * so nothing broken or invented is ever shown.
  */
 
+import { asset, withAssetBase } from './asset'
+
 export interface SocialLink {
   label: string
   href: string
 }
 
-export const portfolio = {
+export const portfolio = withAssetBase({
   // Name and monogram. If they change, also update <title> in index.html,
   // the letters in public/favicon.svg and scripts/og-image.html.
   name: 'Nawas Hutchful',
@@ -32,7 +34,7 @@ export const portfolio = {
 
   // The downloadable CV, generated from resume/resume.json with `npm run resume:build`
   // (see resume/README.md). '' hides the CV links.
-  cvUrl: '/cv/Nawas-Hutchful-CV.pdf',
+  cvUrl: asset('/cv/Nawas-Hutchful-CV.pdf'),
 
   // Only set `open: true` when it reflects your actual status.
   availability: {
@@ -140,7 +142,7 @@ export const portfolio = {
     headline: ['Have a good problem', 'to solve? Let’s talk.'],
     body: 'I’m interested in product roles, freelance collaborations and conversations about design. The fastest way to reach me is email.',
   },
-}
+})
 
 export type Portfolio = typeof portfolio
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { projects } from '../data/projects'
+import { asset } from '../data/asset'
 import { Art } from '../components/ui/Art'
 import { coverCanvas } from '../components/gallery/coverImage'
 import { SCROLL_PER_FRAME, hallLayout, nearestStation } from '../components/gallery/galleryLayout'
@@ -316,7 +317,7 @@ export function WorkGallery({ onFail }: { onFail: () => void }) {
               {projects.map((p, i) => (
                 <li key={p.slug}>
                   <a
-                    href={`/work/${p.slug}`}
+                    href={asset(`/work/${p.slug}`)}
                     className="work-gallery__link"
                     aria-current={i === current ? 'true' : undefined}
                     onClick={(e) => onIndexClick(e, i)}
